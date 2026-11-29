@@ -35,13 +35,15 @@ const noPage = cities.filter((c) => !hasPage(c.slug)).sort((a, b) => a.name.loca
 const cityLinks = Object.fromEntries(cities.filter((c) => hasPage(c.slug)).map((c) => [c.slug, route(c.slug, lang)]));
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={x.faqs} sources={sources}>
-  <header class="mb-4">
-    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
-    <p class="mt-2 text-base text-navy-700 sm:text-lg">{x.intro}</p>
-    <div class="mt-1 text-xs font-medium uppercase tracking-wide text-navy-500">{ui.independent}</div>
-  </header>
-  <div data-chrome class="mb-3"><AdresZoeker client:load lang={lang} target={path} cityLinks={cityLinks} /></div>
-  <div id="rekenhulp" data-outil data-chrome class="scroll-mt-20"><Tool kind="kosten" lang={lang} idPrefix="home" /></div>
+  <Fragment slot="bandeau">
+    <header class="mb-4">
+      <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
+      <p class="mt-2 text-base text-navy-700 sm:text-lg">{x.intro}</p>
+      <div class="mt-1 text-xs font-medium uppercase tracking-wide text-navy-500">{ui.independent}</div>
+    </header>
+    <div data-chrome class="mb-3"><AdresZoeker client:load lang={lang} target={path} cityLinks={cityLinks} /></div>
+  </Fragment>
+  <div id="rekenhulp" data-outil data-sous-bandeau data-chrome class="scroll-mt-20"><Tool kind="kosten" lang={lang} idPrefix="home" /></div>
   <p class="mt-2 text-sm text-navy-600" data-chrome>{ui.privacyLine}</p>
   <Clamp text={x.resume} lang={lang} id="clamp-home" class="my-8" />
   <section class="mt-8">

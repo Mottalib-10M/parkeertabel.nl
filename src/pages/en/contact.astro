@@ -7,8 +7,10 @@ const lang = 'en';
 const description = 'Write to us if a parking rate, paid hour or zone looks wrong, or if you want to embed the calculator. We sell no parking and cannot handle your fine.';
 ---
 <PageLayout title={`Contact ${SITE_NAMES[lang]}: report a wrong rate`} description={description} lang={lang} noindex={true} jsonLd={[contactPageSchema({ name: 'Contact', description, path: route('contact', lang), lang })]} breadcrumbs={[{ label: 'Contact' }]} showAuthor={false}>
+  <header slot="bandeau" class="mb-4">
+    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">Contact</h1>
+  </header>
   <div class="prose prose-slate max-w-none">
-    <h1>Contact</h1>
     <p>Email: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
     <h2>A wrong rate, time or zone</h2>
     <p>Tell us the city, the zone (the number on the meter), the day and time, and what the meter or app charged. We check the register and the municipality's by-law before changing anything.</p>

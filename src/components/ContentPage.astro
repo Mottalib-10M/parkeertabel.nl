@@ -29,16 +29,18 @@ const sources = sourceList(page.sources, lang);
 const cityLinks = Object.fromEntries(CITY_PAGES.filter((id) => hasRoute(id, lang)).map((id) => [id, route(id, lang)]));
 ---
 <PageLayout title={x.title} description={x.description} lang={lang} jsonLd={jsonLd} faqs={x.faqs} related={related} sources={sources} breadcrumbs={[{ label: group.label[lang] }, { label: x.nav }]}>
+  <Fragment slot="bandeau">
+  <header class="mb-4">
+    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
+    <p class="mt-2 text-base text-navy-700 sm:text-lg">{x.intro}</p>
+    <div class="mt-1 text-xs font-medium uppercase tracking-wide text-navy-500">{ui.independent}</div>
+  </header>
+  {/* Recherche par adresse sur toute page dont la rekenhulp demande une zone : l'aide du champ Zone dit « Zoek uw adres
+      hierboven » (testeurs 2026-11-14 : le champ manquait sur dagkaart, gratis et naheffing). */}
+  {ZONE_TOOLS.includes(page.tool ?? '') && <div data-chrome class="mb-3"><AdresZoeker client:load lang={lang} target={path} cityLinks={cityLinks} stay={page.tool !== 'kosten'} /></div>}
+  </Fragment>
   <article>
-    <header class="mb-4">
-      <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">{x.h1}</h1>
-      <p class="mt-2 text-base text-navy-700 sm:text-lg">{x.intro}</p>
-      <div class="mt-1 text-xs font-medium uppercase tracking-wide text-navy-500">{ui.independent}</div>
-    </header>
-    {/* Recherche par adresse sur toute page dont la rekenhulp demande une zone : l'aide du champ Zone dit « Zoek uw adres
-        hierboven » (testeurs 2026-11-14 : le champ manquait sur dagkaart, gratis et naheffing). */}
-    {ZONE_TOOLS.includes(page.tool ?? '') && <div data-chrome class="mb-3"><AdresZoeker client:load lang={lang} target={path} cityLinks={cityLinks} stay={page.tool !== 'kosten'} /></div>}
-    <div id="rekenhulp" data-outil data-chrome class="mb-4 scroll-mt-20"><Tool kind={page.tool} lang={lang} arg={page.toolArg} idPrefix={`p${page.order}`} /></div>
+    <div id="rekenhulp" data-outil data-sous-bandeau data-chrome class="mb-4 scroll-mt-20"><Tool kind={page.tool} lang={lang} arg={page.toolArg} idPrefix={`p${page.order}`} /></div>
     <p class="mb-6 text-sm text-navy-600">{ui.reviewedBy} <a href={route('about', lang)} class="underline hover:text-navy-900">{AUTHOR_NAME}</a> · <a href={route('method', lang)} class="underline hover:text-navy-900">{label('method', lang)}</a></p>
     <Clamp text={x.resume} lang={lang} id={`clamp-${page.id}`} class="mb-8" />
     <Body html={x.body(helpers(lang))} path={path} lang={lang} plegar />

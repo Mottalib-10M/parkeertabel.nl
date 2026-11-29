@@ -127,6 +127,8 @@ p[id$="-help"]:not([role="status"]), [data-fixe], [data-actuellement], [aria-liv
 details.fold { margin: 1rem 0; border: 1px solid var(--color-navy-200); border-radius: .5rem; background: #fff; padding: 0 1rem; }
 details.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; cursor: pointer; list-style: none; min-height: 3rem; padding: .5rem 0; }
 details.fold > summary::-webkit-details-marker { display: none; }
+/* la charte teinte le résumé ouvert ou survolé : la teinte va jusqu'au cadre et le titre garde sa marge (texte collé au bord) */
+details.fold > summary { margin: 0 -1rem; padding: .5rem 1rem; border-radius: calc(.5rem - 1px) calc(.5rem - 1px) 0 0; }
 details.fold > summary::after { content: ""; flex: none; width: .6rem; height: .6rem; margin-right: .2rem; border-right: 2px solid var(--color-navy-500); border-bottom: 2px solid var(--color-navy-500); transform: rotate(45deg); transition: transform .15s; }
 details.fold[open] > summary::after { transform: rotate(-135deg); }
 details.fold > summary .fold-h { margin: 0; font-size: 1.15rem; line-height: 1.35; }
@@ -153,14 +155,24 @@ header nav [class~="bg-white"]:not(nav) a:hover, #mobile-menu a:hover, header na
 header nav img[src^="data:"], header nav img[src$="logo.svg"], header nav img[src$="favicon.svg"] { background: #fff; border-radius: 9px; padding: 3px; }
 .skip-link, a[href="#main-content"], a[href="#main"] { background: #0E1F3D !important; color: #fff !important; }
 /* BANDEAU HÉROS PLEINE LARGEUR */
-main header[class^="mb-"] { border-image: linear-gradient(#21468B 0 0) fill 0 / 0 / 1.25rem 100vmax 0; margin-bottom: 0 !important; padding: .5rem 0 1.5rem; }
-main header[class^="mb-"]:has(~ :is([data-outil], astro-island)) { border-image-outset: 1.25rem 100vmax 7rem; }
+/* Bandeau unique (recette du 2026-11-28) : un seul conteneur peint [data-bandeau] porte fil d'Ariane, titre, chapeau et
+   recherche d'adresse ; la carte du simulateur remonte de 7rem dessus comme avant (data-sous-bandeau). Les blocs peints
+   en border-image laissaient le fil d'Ariane sur un ruban blanc et les pages de service sans bandeau. */
+[data-bandeau] { background: #21468B; display: flow-root; }
+[data-bandeau] nav[aria-label] :is(a, span, li) { color: #fff !important; }
+[data-bandeau] nav[aria-label] a { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; }
+[data-bandeau] :is(h1, header p, header div) { color: #fff !important; }
+main:has([data-sous-bandeau]) [data-bandeau] { padding-bottom: 7rem; }
+main [data-sous-bandeau] { margin-top: -8rem; }
+main:not(:has([data-sous-bandeau])) [data-bandeau] { padding-bottom: 1rem; }
+main:not(:has([data-sous-bandeau])) [data-bandeau] header[class^="mb-"] { padding-bottom: 0; }
+main header[class^="mb-"] { margin-bottom: 0 !important; padding: .5rem 0 1.5rem; }
 main header[class^="mb-"] :is(h1, p, a, span, time, li, strong, em) { color: #fff !important; }
 main header[class^="mb-"] h1 { letter-spacing: -0.02em; }
 main header[class^="mb-"] a { text-decoration-color: currentColor !important; text-decoration-thickness: 2px; }
-main header[class^="mb-"] ~ :not([data-outil], astro-island, style, script):has(~ :is([data-outil], astro-island)) { border-image: linear-gradient(#21468B 0 0) fill 0 / 0 / 0 100vmax 7rem; margin-bottom: 0 !important; padding-bottom: 1.5rem; }
-main header[class^="mb-"] ~ :not([data-outil], astro-island, style, script):has(~ :is([data-outil], astro-island)):is(p), main header[class^="mb-"] ~ :not([data-outil], astro-island, style, script):has(~ :is([data-outil], astro-island)) :is(p, label, span, li, strong, a:not([class*="bg-"])) { color: #fff !important; }
-main header[class^="mb-"] ~ :is([data-outil], astro-island):not(:is([data-outil], astro-island) ~ *) :is(.rechner, astro-island > div:first-child), main header[class^="mb-"] ~ [data-outil]:not(:is([data-outil], astro-island) ~ *) > div:first-child { background: #fff !important; border-top: 6px solid #AE1C28 !important; }
+main header[class^="mb-"] ~ :not(style, script) { margin-bottom: 0 !important; padding-bottom: 1.5rem; }
+main header[class^="mb-"] ~ :not(style, script):is(p), main header[class^="mb-"] ~ :not(style, script) :is(p, label, span, li, strong, a:not([class*="bg-"])) { color: #fff !important; }
+main [data-sous-bandeau] :is(.rechner, astro-island > div:first-child), main [data-sous-bandeau] > div:first-child { background: #fff !important; border-top: 6px solid #AE1C28 !important; }
 /* SECTIONS ALTERNÉES */
 main section:nth-of-type(odd):not(:has(h1)) { border-image: linear-gradient(#E2E7F0 0 0) fill 0 / 0 / 0 100vmax; padding-block: 1.75rem; }
 main h1 { color: #21468B; }
@@ -185,7 +197,7 @@ footer :is(h2, h3) { color: #fff !important; }
 footer a:hover { color: #fff !important; text-decoration: underline; }
 footer [class~="bg-green-50"] { background: transparent !important; border-color: rgba(255,255,255,.4) !important; }
 /* CORRECTIFS v3 (reprise du 2026-11-25) : contrastes ciblés sur l'élément (§10.4) */
-main header[class^="mb-"] ~ :is([data-outil], astro-island) { position: relative; z-index: 1; }
+main [data-sous-bandeau] { position: relative; z-index: 1; }
 main header[class^="mb-"] ~ astro-island > *, main header[class^="mb-"] ~ :not(#x) astro-island > * { position: relative; z-index: 1; }
 main header[class^="mb-"] ~ :not(#x) :is(form, div)[class~="bg-navy-50"] :is(label, p, span) { color: #1F2937 !important; }
 main :not(#x) :not(#y) div.flex.h-9.overflow-hidden > div > span { color: #111 !important; background: #fff !important; border-radius: 3px; padding: 0 3px !important; }
@@ -197,10 +209,12 @@ main :is(p, li, td, .prose) a { text-underline-offset: 5px !important; }
 /* check-premier-ecran : sur ordinateur, bandeau plus serré pour que le premier champ tienne dans le premier écran */
 @media (min-width: 768px) {
   main header[class^="mb-"] { padding-top:0; padding-bottom:.25rem; }
-  main header[class^="mb-"] ~ :not([data-outil], astro-island, style, script):has(~ :is([data-outil], astro-island)) { padding-bottom:.75rem; }
+  main header[class^="mb-"] ~ :not(style, script) { padding-bottom:.75rem; }
 }
-/* page sans simulateur : un blanc entre le bandeau et le premier bloc (le titre h2 y était collé) */
-main header[class^="mb-"]:not(:has(~ :is([data-outil], astro-island))) + :not(style, script, section) { margin-top:1.5rem; } /* une section teintée suit : pas de blanc (bande blanche) */
-/* check-contraste lit la couleur de fond, pas le border-image du bandeau : le bandeau porte aussi sa couleur en fond (rendu identique) */
-main header[class^="mb-"], main header[class^="mb-"] ~ :not([data-outil], astro-island, style, script):has(~ :is([data-outil], astro-island)) { background-color:#21468B; }
 /* === fin de la charte du pays === */
+
+/* Résultat long à côté du formulaire (dagkaart, P+R : 280 px de vide sous les champs) : le formulaire reste en vue
+   pendant la lecture du résultat (colonne collante admise, RECETTE §17.2), seulement si l'écran le montre en entier. */
+@media (min-width: 1024px) and (min-height: 760px) {
+  [data-outil] form:has(+ [data-resultat]) { position: sticky; top: 5.5rem; align-self: start; }
+}

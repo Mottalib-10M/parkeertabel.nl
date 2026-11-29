@@ -17,9 +17,11 @@ const utr = city('utrecht');
 const tar01 = fareCost(utr.f['TAR01'] ?? [], 60);
 ---
 <PageLayout title={title} description={description} lang={lang} jsonLd={[webPageSchema({ name: 'Methode', description, path, lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'Methode', path }])]} breadcrumbs={[{ label: 'Methode' }]}>
+  <header slot="bandeau" class="mb-4">
+    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">De methode van Parkeertabel: zo rekenen wij parkeerkosten uit</h1>
+    <div class="mt-1 text-xs font-medium uppercase tracking-wide text-navy-500">Onafhankelijke site: geen gemeente en geen parkeerapp</div>
+  </header>
   <article class="prose prose-slate max-w-none">
-    <h1>De methode van Parkeertabel: zo rekenen wij parkeerkosten uit</h1>
-    <div class="not-prose text-xs font-medium uppercase tracking-wide text-navy-500">Onafhankelijke site: geen gemeente en geen parkeerapp</div>
     <p><strong>In het kort:</strong> wij nemen de officiële parkeertarieven en betaaltijden die gemeenten zelf doorgeven aan de RDW, lezen ze elke maandag opnieuw in en rekenen daarmee uit wat u betaalt. Klopt iets niet? Schrijf ons via de contactpagina. Hieronder staat de techniek voor wie het precies wil weten.</p>
     <p>De methode van Parkeertabel steunt voor tarieven en tijden op één openbare bron: het Nationaal Parkeer Register (NPR). Gemeenten vullen het zelf; de RDW publiceert het als Open Data Parkeren onder een CC0-licentie, dus vrij te gebruiken. Wij haalden de tabellen op {displayDate(P.retrieved_at, lang)} op; het register zelf was bijgewerkt op {displayDate(READ, lang)}. De site telt {formatNumber(N_CITIES, 0, lang)} steden en {formatNumber(N_ZONES, 0, lang)} betaalde straatzones; allemaal staan ze in de rekenhulp en in de tabellen.</p>
     <h2>Vier tabellen aan elkaar gekoppeld</h2>

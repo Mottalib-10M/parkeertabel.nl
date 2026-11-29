@@ -12,9 +12,11 @@ const description = 'Parkeertabel is published by Radif Partners: free 2026 calc
 const s = (k: string, t: string) => srcLink(k, lang, t);
 ---
 <PageLayout title={title} description={description} lang={lang} jsonLd={[profilePageSchema({ path, lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'About', path }])]} breadcrumbs={[{ label: 'About' }]}>
+  <header slot="bandeau" class="mb-4">
+    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">About Parkeertabel and its publisher</h1>
+    <div class="mt-1 text-xs font-medium uppercase tracking-wide text-navy-500">Independent site: not a municipality and not a parking app</div>
+  </header>
   <article class="prose prose-slate max-w-none">
-    <h1>About Parkeertabel and its publisher</h1>
-    <div class="not-prose text-xs font-medium uppercase tracking-wide text-navy-500">Independent site: not a municipality and not a parking app</div>
     <p>{AUTHOR_DESC.en}</p>
     <h2>Why Parkeertabel exists</h2>
     <p>Each Dutch municipality publishes its parking rates in its own way: a map here, a PDF there, a by-law with dozens of zones. Parking apps show the price only once you have started a session. Yet the rates, zones and hours of almost every paid zone are in one public register. Parkeertabel turns that register into a calculator: a city, a zone, a time, and you see the cost before you park.</p>

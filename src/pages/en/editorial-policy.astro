@@ -6,8 +6,10 @@ import { displayDate } from '../../lib/format';
 const lang = 'en';
 ---
 <PageLayout title={`${SITE_NAMES[lang]} editorial policy: sources and corrections`} description="Which sources Parkeertabel uses for Dutch parking rates, in what order, how the calculators are tested, how often the register is reloaded and how a wrong figure is corrected." lang={lang} noindex={true} breadcrumbs={[{ label: 'Editorial policy' }]} showAuthor={false}>
+  <header slot="bandeau" class="mb-4">
+    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">Editorial policy</h1>
+  </header>
   <div class="prose prose-slate max-w-none">
-    <h1>Editorial policy</h1>
     <p>A wrong rate can make someone park in the wrong place or pay too much. This page says where each figure comes from and what happens when we get one wrong.</p>
     <h2>Responsibility</h2><p>{AUTHOR_NAME} is responsible for the content and the calculators. Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
     <h2>Sources, in order</h2>

@@ -7,8 +7,10 @@ const lang = 'nl';
 const description = 'Schrijf ons als een parkeertarief, betaaltijd of zone niet klopt, of als u de rekenhulp op uw site wilt zetten. Wij verkopen geen parkeertijd en behandelen geen boetes.';
 ---
 <PageLayout title={`Contact ${SITE_NAMES[lang]}: een fout tarief melden`} description={description} lang={lang} noindex={true} jsonLd={[contactPageSchema({ name: 'Contact', description, path: route('contact', lang), lang })]} breadcrumbs={[{ label: 'Contact' }]} showAuthor={false}>
+  <header slot="bandeau" class="mb-4">
+    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">Contact</h1>
+  </header>
   <div class="prose prose-slate max-w-none">
-    <h1>Contact</h1>
     <p>E-mail: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
     <h2>Een fout tarief, tijd of zone</h2>
     <p>Noem de stad, de zone (het nummer op de automaat), de dag en het tijdstip, en wat de automaat of app rekende. Wij controleren het register en de verordening van de gemeente voordat wij iets aanpassen.</p>

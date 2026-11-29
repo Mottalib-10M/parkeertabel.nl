@@ -11,8 +11,10 @@ const description = GA4_ID ? 'Bezoekersmeting met Google Analytics en cookies, z
      retoucher à la main : relancer le script. Un passage propre au site se garde entre
      les marqueurs site:debut et site:fin. */}
 <PageLayout title={title} description={description} lang={lang} noindex={true} breadcrumbs={[{ label: 'Privacy' }]} showAuthor={false}>
+  <header slot="bandeau" class="mb-4">
+    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">Privacyverklaring</h1>
+  </header>
   <div class="prose prose-slate max-w-none">
-    <h1>Privacyverklaring</h1>
     <p>Deze pagina beschrijft de verwerking van persoonsgegevens bij het gebruik van {SITE_URL}, op grond van de artikelen 12 tot en met 14 van Verordening (EU) 2016/679 (AVG) en de Uitvoeringswet AVG.</p>
     <h2>1. Verwerkingsverantwoordelijke</h2>
     <LegalIdentity lang={lang} />

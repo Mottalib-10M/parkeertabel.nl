@@ -12,9 +12,11 @@ const description = 'Parkeertabel is een site van Radif Partners: gratis rekenhu
 const s = (k: string, t: string) => srcLink(k, lang, t);
 ---
 <PageLayout title={title} description={description} lang={lang} jsonLd={[profilePageSchema({ path, lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'Over ons', path }])]} breadcrumbs={[{ label: 'Over ons' }]}>
+  <header slot="bandeau" class="mb-4">
+    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">Over Parkeertabel en de uitgever</h1>
+    <div class="mt-1 text-xs font-medium uppercase tracking-wide text-navy-500">Onafhankelijke site: geen gemeente en geen parkeerapp</div>
+  </header>
   <article class="prose prose-slate max-w-none">
-    <h1>Over Parkeertabel en de uitgever</h1>
-    <div class="not-prose text-xs font-medium uppercase tracking-wide text-navy-500">Onafhankelijke site: geen gemeente en geen parkeerapp</div>
     <p>{AUTHOR_DESC.nl}</p>
     <h2>Waarom Parkeertabel bestaat</h2>
     <p>Elke gemeente publiceert haar parkeertarieven op haar eigen manier: hier een kaart, daar een pdf, elders een verordening met tientallen zones. Een parkeerapp toont de prijs pas als de sessie loopt. Toch staan de tarieven, zones en tijden van bijna elke betaalde zone in één openbaar register. Parkeertabel maakt daar een rekenhulp van: stad, zone, tijd, en u ziet de kosten voordat u parkeert.</p>

@@ -6,8 +6,10 @@ import { displayDate } from '../../lib/format';
 const lang = 'nl';
 ---
 <PageLayout title={`Redactiebeleid ${SITE_NAMES[lang]}: bronnen en correcties`} description="Welke bronnen Parkeertabel gebruikt voor parkeertarieven, in welke volgorde, hoe de rekenhulpen getest worden, hoe vaak het register opnieuw wordt geladen en hoe wij een fout herstellen." lang={lang} noindex={true} breadcrumbs={[{ label: 'Redactiebeleid' }]} showAuthor={false}>
+  <header slot="bandeau" class="mb-4">
+    <h1 class="text-[1.7rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">Redactiebeleid</h1>
+  </header>
   <div class="prose prose-slate max-w-none">
-    <h1>Redactiebeleid</h1>
     <p>Een fout tarief kan iemand op de verkeerde plek laten parkeren of te veel laten betalen. Hier staat waar elk cijfer vandaan komt en wat er gebeurt als wij ons vergissen.</p>
     <h2>Verantwoordelijkheid</h2><p>{AUTHOR_NAME} is verantwoordelijk voor de inhoud en de rekenhulpen. Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
     <h2>Bronnen, in volgorde</h2>
