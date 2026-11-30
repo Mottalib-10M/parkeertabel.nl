@@ -1,5 +1,5 @@
 {
- "read": "2026-11-20",
+ "read": "2026-11-30",
  "cities": [
   {
    "slug": "amsterdam",
@@ -30,7 +30,7 @@
    "zones": 124,
    "pr": 4,
    "garages": 1,
-   "geo": 69,
+   "geo": 68,
    "hMin": 1.48,
    "hMax": 7.2
   },
@@ -159,10 +159,10 @@
    "slug": "zwolle",
    "name": "Zwolle",
    "mgr": "193",
-   "zones": 19,
+   "zones": 18,
    "pr": 0,
    "garages": 0,
-   "geo": 6,
+   "geo": 5,
    "hMin": 1.0,
    "hMax": 4.0
   },
