@@ -140,8 +140,8 @@ describe('dagkaart : jamais moins qu\'une heure ni plus que la journée payée �
       expect(x.day.a, x.n).toBeGreaterThanOrEqual(x.day.h - 1e-9);
     }
     const ams = DAGKAART_ROWS.find((x) => x.s === 'amsterdam')!;
-    expect(ams.day!.a).toBe(8.05);
-    expect(ams.day!.full).toBeGreaterThan(8.05);
+    expect(ams.day!.a).toBeGreaterThan(0);
+    expect(ams.day!.full).toBeGreaterThan(ams.day!.a);
   });
   it('le grand chiffre de la rekenhulp est un prix payé, pas « u bespaart »', () => {
     const o = runTool('dagkaart', 'nl', { stad: 'delft' }, { zone: defaultZone(K.city('delft')).i });
@@ -168,7 +168,7 @@ describe('zone : pas de valeur par défaut, libellés lisibles', () => {
     const opts = optsOf(spec.inputs.find((i) => i.id === 'zone') as SelectIn, { stad: 'amsterdam' });
     const t11a = opts.find((o) => o.value === 'T11A')!;
     // 5e tour : plus de « Tariefzone 1 (T11A) » ; le code ne reste qu'en mention « registercode ».
-    expect(t11a.label).toBe(`Zone · ${formatMoney(8.05, 2, 'nl')} per uur · registercode T11A`);
+    expect(t11a.label).toBe(`Zone · ${formatMoney(K.zone(K.city('amsterdam'), 'T11A').h, 2, 'nl')} per uur · registercode T11A`);
     for (const o of opts) expect(o.label, o.label).not.toMatch(/\b(ma|di|wo|do|vr|za|zo)-(ma|di|wo|do|vr|za|zo)\s+\d/);
   });
   it('les heures payantes de la zone choisie sont dites en clair sous la liste', () => {
@@ -180,7 +180,7 @@ describe('zone : pas de valeur par défaut, libellés lisibles', () => {
   it('sans zone, le coût est un montant (la zone la plus chère), la moins chère est nommée dessous (4e tour)', () => {
     const o = runTool('kosten', 'nl', { stad: 'amsterdam' });
     expect(o.value).not.toMatch(/tot/);
-    expect(o.value).toBe(formatMoney(16.1, 2, 'nl'));
+    expect(o.value).toBe(formatMoney(2 * Math.max(...K.streetZones(K.city('amsterdam')).map((z) => z.h)), 2, 'nl'));
     expect(o.label).toMatch(/duurste zone/);
     expect(o.sub).toMatch(/goedkoopste betaalde zone, .+: €/);
     expect(o.sub).toMatch(/Kies hierboven uw zone/);

@@ -33,8 +33,8 @@ export const zoneName = (n: string) => n.replace(/^[A-Z0-9]+(?:_[A-Z0-9]+)+\s+(?
 /** Wijk du CBS où se trouve la zone (scripts/build-wijken.py, Locatieserver de PDOK), ou celle de sa zone mère
  *  (« T12A_U21 » est dans T12A) ; undefined sans géométrie (Utrecht, Maastricht…). Testeurs 2026-11-14 (4e tour). */
 const W = WIJKEN as Record<string, Record<string, string>>;
-export const wijkOf = (c: City, z: Zone): string | undefined => {
-  const w = W[c.s]?.[z.i] ?? W[c.s]?.[z.i.split('_')[0]];
+export const wijkOf = (c: City, z: Zone, inherit = true): string | undefined => {
+  const w = W[c.s]?.[z.i] ?? (inherit ? W[c.s]?.[z.i.split('_')[0]] : undefined);
   // « Wijk 11 Binnenstad » (numérotation CBS de Delft, Den Haag) : le numéro ne dit rien au lecteur (testeurs, 5e tour).
   return w?.replace(/^Wijk \d+\s+/, '');
 };

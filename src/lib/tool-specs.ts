@@ -47,7 +47,9 @@ export function defaultZone(c: K.City): K.Zone {
 export function placeName(c: K.City, z: K.Zone, l: Lang): string {
   // « Spaarndammerbuurt/Zeeheldenbuurt » ne se coupait pas sur téléphone : espaces autour de la barre.
   const sl = (x?: string) => x?.replace(/\s*\/\s*/g, ' / ');
-  const wk = sl(K.wijkOf(c, z)), pn = sl(K.plainName(z.n)) ?? '';
+  // Une sous-zone qui a son propre nom de rue n'hérite pas de la wijk de sa zone mère, qui peut couvrir d'autres
+  // quartiers (audit 2026-12-10 : « Schinkelbuurt, 1e Oosterparkstraat »).
+  const pn = sl(K.plainName(z.n)) ?? '', wk = sl(K.wijkOf(c, z, !pn));
   const w = wk && l === 'en' ? wk.replace(/ en omgeving$/, ' area') : wk;
   if (!w) return pn;
   if (!pn || pn.toLowerCase().includes(w.toLowerCase())) return pn || w;
@@ -343,7 +345,7 @@ function vergunningSpec(l: Lang, a?: Args): ToolSpec {
 }
 
 /* ------------------------------------------------------------------ jaar2027 */
-type S27 = { nah: number; verg: { bedrag: number; per: string; nl: string; en: string }; uur?: { zone: string; oud: number; nieuw: number } };
+type S27 = { nah: number; verg: { bedrag: number; per: string; nl: string; en: string }; uur?: Array<{ zone: string; oud: number; nieuw: number }> };
 export const J27 = P.jaar2027 as unknown as { read: string; naheffingMax: { bedrag: number; van: number; ingang: string }; steden: Record<string, S27> };
 const jaarbedrag = (x: { bedrag: number; per: string }) => (x.per === 'maand' ? x.bedrag * 12 : x.per === 'kwartaal' ? x.bedrag * 4 : x.bedrag);
 /** 2026 → 2027 : vergunning et naheffing d'une ville ; « nog niet gepubliceerd » tant que sa verordening 2027 n'est pas au CVDR. */
@@ -372,7 +374,7 @@ function jaar2027Spec(l: Lang, a?: Args): ToolSpec {
         [T(l, 'Verschil per jaar', 'Difference per year'), `${diff >= 0 ? '+' : '−'}${eur(Math.abs(diff), l)} (${formatPercent(diff / y26, 1, l)})`],
         [T(l, 'Kosten naheffingsaanslag', 'Penalty assessment costs'), `${eur(oud.nah, l)} → ${eur(nieuw.nah, l)}`],
       ];
-      if (nieuw.uur) rows.push([T(l, `Uurtarief op straat, zone ${nieuw.uur.zone}`, `Street rate per hour, zone ${nieuw.uur.zone}`), `${eur(nieuw.uur.oud, l)} → ${eur(nieuw.uur.nieuw, l)}`]);
+      for (const u of nieuw.uur ?? []) rows.push([T(l, `Uurtarief op straat, zone ${u.zone}`, `Street rate per hour, zone ${u.zone}`), `${eur(u.oud, l)} → ${eur(u.nieuw, l)}`]);
       return {
         label: T(l, `Bewonersvergunning ${c.n} in 2027`, `Resident permit in ${c.n} in 2027`), value: `${eur(y27, l)} ${T(l, 'per jaar', 'a year')}`,
         hyp: T(l, 'Eerste vergunning op het adres, zoals in de verordening parkeerbelastingen 2027', 'First permit at the address, as set in the 2027 parking tax by-law'),

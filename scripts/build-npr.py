@@ -8,7 +8,7 @@ Jeux (opendata.rdw.nl, licence « Creative Commons 0 (CC0) » dans les métadonn
 GEBIED adw6-9hsg · GEBIED REGELING qtex-qwd8 · REGELING yefi-qfiq · TIJDVAK ixf8-gtwq · TARIEFDEEL 534e-5vdg ·
 TARIEFBEREKENING nfzq-8g7y · GEBIEDSBEHEERDER 2uc2-nnv3 · GEBRUIKSDOEL qidm-7mkf · SPECIALE DAG hpi4-mynq ·
 GEOMETRIE GEBIED nsk3-v9n7. Rien n'est inventé : une zone sans tarif courant n'est pas écrite.
-Relance à la main (aucune automatisation ne tourne) ; la date de lecture est celle des fichiers (READ).
+Relancé chaque lundi par .github/workflows/deploy.yml (scripts/update-data.sh) ; la date de lecture est celle des fichiers (READ).
 """
 import csv, json, os, re, sys, urllib.request, datetime, collections, math
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,9 +60,12 @@ fc = {(r['AreaManagerId'], r['FareCalculationCode']): r for r in load('tariefber
 special = collections.defaultdict(list)
 for r in load('speciale_dag'):
     if r['DateSpecialDay'] >= TODAY[:4] + '0101': special[r['AreaManagerId']].append({'d': r['DateSpecialDay'], 'n': r['NameSpecialDay'].strip()})
+# GEOMETRIE GEBIED date en jj/mm/aaaa (les autres tables en aaaammjj) et donne plusieurs lignes par zone :
+# toutes les lignes en vigueur sont gardées (audit 2026-12-10 : 483 polygones gardés sur 1 039, Utrecht 0 sur 69).
+def ymd(d): return d[6:10] + d[3:5] + d[0:2] if re.match(r'\d\d/\d\d/\d{4}', d or '') else d
 geom = collections.defaultdict(dict)
 for r in load('geometrie'):
-    if cur(r['StartDateArea'], r['EndDateArea']): geom[r['AreaManagerId']][r['AreaId']] = (r.get('GeoDataAsText') or r.get('AreaGeometryAsText') or '')
+    if cur(ymd(r['StartDateArea']), ymd(r['EndDateArea'])): geom[r['AreaManagerId']].setdefault(r['AreaId'], []).append(r.get('GeoDataAsText') or r.get('AreaGeometryAsText') or '')
 
 def parts_of(m, code):
     out = []
@@ -127,7 +130,7 @@ for slug, name, m in CITIES:
     data = {'slug': slug, 'name': name, 'mgr': m, 'mgrName': mgr.get(m, name), 'read': READ, 'zones': zl, 'regs': regs, 'fares': fares,
             'special': sorted(special.get(m, []), key=lambda x: x['d'])}
     json.dump(data, open(os.path.join(OUT, f'{slug}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    g = [{'id': aid, 'rings': wkt(geom[m][aid])} for aid in byzone if aid in geom.get(m, {})]
+    g = [{'id': aid, 'rings': [x for t in geom[m][aid] for x in wkt(t)]} for aid in byzone if aid in geom.get(m, {})]
     json.dump(g, open(os.path.join(GEO, f'{slug}.json'), 'w'), separators=(',', ':'))
     index.append({'slug': slug, 'name': name, 'mgr': m, 'zones': len(street), 'pr': len([z for z in zl if z['kind'] == 'pr']), 'garages': len([z for z in zl if z['kind'] == 'garage']),
                   'geo': len(g), 'hMin': hs[0] if hs else 0, 'hMax': hs[-1] if hs else 0})

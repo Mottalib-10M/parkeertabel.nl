@@ -18,7 +18,7 @@ for slug, name in CITY.items():
     t = idx[name]['title']; nm = '’s-Hertogenbosch' if name == 's-Hertogenbosch' else name
     src[f'vo_{slug}'] = {'url': cv(name), 'label': {'nl': f'Gemeente {nm}: {t}', 'en': f'Municipality of {nm}: {t} (parking tax by-law)'}}
 STEDEN = {
- 'utrecht': {'file': 'Utrecht', 'nah': 77.70, 'uur': False, 'q': ['€ 77,70', '€ 54,78', '€ 164,34'],
+ 'utrecht': {'file': 'Utrecht', 'nah': 77.70, 'uur': False, 'q': ['€ 77,70', '€ 54,78', '€ 164,34', 'Zone A1: € 8,01 b. Zone A2: € 6,94 c. Zone BC: € 5,34'],
    'verg': {'bedrag': 54.78, 'per': 'maand', 'nl': 'Eerste bewonersvergunning zone A1: € 54,78 per maand (€ 164,34 per kwartaal)', 'en': 'First resident permit, zone A1: €54.78 a month (€164.34 a quarter)'}},
  'rotterdam': {'file': 'Rotterdam', 'nah': 82.00, 'uur': True, 'q': ['€ 82,00 te verhogen met één uur', 'eerste vergunning voor bewoners 114,00 9,50', 'elke volgende vergunning voor bewoners 308,40'],
    'verg': {'bedrag': 114.00, 'per': 'jaar', 'nl': 'Eerste vergunning voor bewoners bij een parkeerautomaat: € 114,00 per jaar (€ 9,50 per maand); elke volgende € 308,40', 'en': 'First resident permit at metered spaces: €114.00 a year (€9.50 a month); each further permit €308.40'}},
@@ -46,24 +46,38 @@ STEDEN = {
    'verg': {'bedrag': 30.00, 'per': 'eenmalig', 'nl': 'Eerste bewonersvergunning (zones A t/m D en X t/m Z): € 30,-; de tweede € 150,- of € 300,- per jaar', 'en': 'First resident permit (zones A to D and X to Z): €30; the second €150 or €300 a year'}},
 }
 # 2027 (campagne du 2026-11-22) : maximum national fixé par la Staatscourant, et les verordeningen 2027 déjà publiées au CVDR
-# (data-raw/cvdr/2027/<ville>.xml, téléchargés le 2026-11-22). Les autres villes n'avaient pas publié la leur ce jour-là.
+# (data-raw/cvdr/2027/<ville>.xml, téléchargés le 2026-11-22 ; Arnhem, Eindhoven, Rotterdam, Maastricht le 2026-12-10).
+# Les autres villes n'avaient pas publié la leur ce jour-là (relecture : echeances.json).
 src['stcrt_2026_26024'] = {'url': 'https://zoek.officielebekendmakingen.nl/stcrt-2026-26024.html', 'label': {
     'nl': 'Staatscourant 2026, 26024: Regeling van de minister van BZK van 29 juni 2026, maximum kosten naheffingsaanslag 2027',
     'en': 'Staatscourant 2026, 26024: order of the Interior Minister of 29 June 2026, maximum penalty costs for 2027'}}
 V2027 = {'Utrecht': ('CVDR769624_1', 'Verordening parkeerbelastingen gemeente Utrecht 2027'),
-         'Groningen': ('CVDR769944_1', 'Verordening op de heffing en invordering van parkeerbelastingen Groningen 2027')}
+         'Groningen': ('CVDR769944_1', 'Verordening op de heffing en invordering van parkeerbelastingen Groningen 2027'),
+         'Arnhem': ('CVDR770221_1', 'Verordening parkeren en parkeerbelastingen Arnhem 2027'),
+         'Eindhoven': ('CVDR769133_1', 'Verordening op de heffing en de invordering van parkeerbelastingen 2027'),
+         'Rotterdam': ('CVDR770270_1', 'Verordening parkeerregulering en parkeerbelastingen 2027'),
+         # Maastricht : même verordening (titre « 2022 »), tarieventabel en vigueur au 1er janvier 2027 (version 18).
+         'Maastricht': ('CVDR670922_18', 'Verordening parkeerregulering en parkeerbelastingen, tarieven vanaf 1 januari 2027')}
 for name, (cid, t) in V2027.items():
     a_, v_ = cid.split('_')
     src[f'vo27_{name.lower()}'] = {'url': f'https://lokaleregelgeving.overheid.nl/{a_}/{v_}', 'label': {'nl': f'Gemeente {name}: {t}', 'en': f'Municipality of {name}: {t} (parking tax by-law)'}}
 JAAR2027 = {
- 'read': '2026-11-22',
+ 'read': '2026-12-10',
  'naheffingMax': {'bedrag': 84.30, 'van': 82.00, 'ingang': '2027-01-01', 'src': 'stcrt_2026_26024'},
  'steden': {
-  'utrecht': {'file': '2027/Utrecht', 'src': 'vo27_utrecht', 'nah': 78.41, 'q': ['bedragen, ter zake van de belasting bedoeld in artikel 2, eerste lid, onderdeel a: € 78,41', 'Per maand: € 56,75 b. Per kwartaal: € 170,25', 'Zone A1: € 8,30'],
+  'utrecht': {'file': '2027/Utrecht', 'src': 'vo27_utrecht', 'nah': 78.41, 'q': ['bedragen, ter zake van de belasting bedoeld in artikel 2, eerste lid, onderdeel a: € 78,41', 'Per maand: € 56,75 b. Per kwartaal: € 170,25', 'Zone A1: € 8,30 b. Zone A2: € 7,19 c. Zone BC: € 5,53'],
     'verg': {'bedrag': 56.75, 'per': 'maand', 'nl': 'Eerste bewonersvergunning zone A1: € 56,75 per maand (€ 170,25 per kwartaal)', 'en': 'First resident permit, zone A1: €56.75 a month (€170.25 a quarter)'},
-    'uur': {'zone': 'A1', 'oud': 8.01, 'nieuw': 8.30}},
+    'uur': [{'zone': 'A1', 'oud': 8.01, 'nieuw': 8.30}, {'zone': 'A2', 'oud': 6.94, 'nieuw': 7.19}, {'zone': 'BC', 'oud': 5.34, 'nieuw': 5.53}]},
   'groningen': {'file': '2027/Groningen', 'src': 'vo27_groningen', 'nah': 84.30, 'q': ['bedragen € 84,30', '(Bewonersvergunning eerste zone): € 408,80', '(Bewonersvergunning tweede zone): € 138,70'],
     'verg': {'bedrag': 408.80, 'per': 'jaar', 'nl': 'Bewonersvergunning eerste zone (Binnenstad): € 408,80 per jaar; tweede zone € 138,70', 'en': 'Resident permit, first zone (city centre): €408.80 a year; second zone €138.70'}},
+  'arnhem': {'file': '2027/Arnhem', 'src': 'vo27_arnhem', 'nah': 84.30, 'q': ['onderdeel a bedragen: 84,30', 'Bewonersvergunning, per jaar: 152,00', 'Bewonersvergunning per half jaar: 90,00'],
+    'verg': {'bedrag': 152.00, 'per': 'jaar', 'nl': 'Bewonersvergunning: € 152,00 per jaar (€ 90,00 per half jaar)', 'en': 'Resident permit: €152.00 a year (€90.00 for six months)'}},
+  'eindhoven': {'file': '2027/Eindhoven', 'src': 'vo27_eindhoven', 'nah': 61.00, 'q': ['bedragen € 61,00', 'Eerste bewonersparkeervergunning in het centrum € 19,60 € 235,20', 'Eerste bewonersparkeervergunning in de schilwijk en buiten de Ring € 12,10 € 145,20'],
+    'verg': {'bedrag': 235.20, 'per': 'jaar', 'nl': 'Eerste bewonersvergunning centrum: € 19,60 per maand (€ 235,20 per jaar); schilwijk en buiten de Ring € 12,10 per maand', 'en': 'First resident permit, centre: €19.60 a month (€235.20 a year); inner suburbs and outside the ring road €12.10 a month'}},
+  'rotterdam': {'file': '2027/Rotterdam', 'src': 'vo27_rotterdam', 'nah': 84.30, 'q': ['€ 84,30 te verhogen met één uur', 'eerste vergunning voor bewoners 116,40 9,70', 'elke volgende vergunning voor bewoners 314,40'],
+    'verg': {'bedrag': 116.40, 'per': 'jaar', 'nl': 'Eerste vergunning voor bewoners bij een parkeerautomaat: € 116,40 per jaar (€ 9,70 per maand); elke volgende € 314,40', 'en': 'First resident permit at metered spaces: €116.40 a year (€9.70 a month); each further permit €314.40'}},
+  'maastricht': {'file': '2027/Maastricht', 'src': 'vo27_maastricht', 'nah': 82.00, 'q': ['bedragen € 82,00 Deze worden verhoogd met het ter plaatse geldende tarief van het 1 e uur', '-1 e vergunning € 31,03 Maand', '-1 e vergunning € 5,19 Maand'],
+    'verg': {'bedrag': 31.03, 'per': 'maand', 'nl': 'Eerste vergunning Binnenstad: € 31,03 per maand; Overig Gebied € 5,19 per maand', 'en': 'First permit, city centre: €31.03 a month; rest of the city €5.19 a month'}},
  }}
 P = {'_lisezmoi': 'Paramètres du site, écrits par scripts/build-params.py. Tarifs de rue : src/data/npr/*.json (scripts/build-npr.py, Nationaal Parkeer Register). Vergunningen et naheffing : lus dans la verordening parkeerbelastingen de chaque gemeente (CVDR, data-raw/cvdr/*.xml) le 2026-11-13 ; tests/params.test.ts retrouve chaque montant mot pour mot dans le XML.',
      'year': 2026, 'retrieved_at': '2026-11-13', 'npr_read': '2026-11-12', 'valid_from': '2026-01-01', 'valid_to': '2026-12-31',

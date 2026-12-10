@@ -1,5 +1,5 @@
 {
- "read": "2026-11-30",
+ "read": "2026-12-10",
  "cities": [
   {
    "slug": "amsterdam",
@@ -8,7 +8,7 @@
    "zones": 156,
    "pr": 8,
    "garages": 13,
-   "geo": 32,
+   "geo": 29,
    "hMin": 0.1,
    "hMax": 8.05
   },
@@ -19,7 +19,7 @@
    "zones": 68,
    "pr": 3,
    "garages": 0,
-   "geo": 0,
+   "geo": 67,
    "hMin": 5.34,
    "hMax": 8.01
   },
@@ -27,10 +27,10 @@
    "slug": "rotterdam",
    "name": "Rotterdam",
    "mgr": "599",
-   "zones": 124,
+   "zones": 128,
    "pr": 4,
    "garages": 1,
-   "geo": 68,
+   "geo": 128,
    "hMin": 1.48,
    "hMax": 7.2
   },
@@ -63,7 +63,7 @@
    "zones": 13,
    "pr": 0,
    "garages": 0,
-   "geo": 6,
+   "geo": 13,
    "hMin": 2.1,
    "hMax": 4.8
   },
@@ -85,7 +85,7 @@
    "zones": 20,
    "pr": 0,
    "garages": 0,
-   "geo": 12,
+   "geo": 20,
    "hMin": 2.98,
    "hMax": 4.31
   },
@@ -115,10 +115,10 @@
    "slug": "nijmegen",
    "name": "Nijmegen",
    "mgr": "268",
-   "zones": 29,
+   "zones": 30,
    "pr": 1,
    "garages": 4,
-   "geo": 29,
+   "geo": 30,
    "hMin": 0.5,
    "hMax": 4.0
   },
@@ -140,7 +140,7 @@
    "zones": 33,
    "pr": 0,
    "garages": 0,
-   "geo": 4,
+   "geo": 32,
    "hMin": 0.1,
    "hMax": 2.7
   },
@@ -162,7 +162,7 @@
    "zones": 18,
    "pr": 0,
    "garages": 0,
-   "geo": 5,
+   "geo": 18,
    "hMin": 1.0,
    "hMax": 4.0
   },
@@ -173,7 +173,7 @@
    "zones": 14,
    "pr": 0,
    "garages": 1,
-   "geo": 12,
+   "geo": 14,
    "hMin": 0.3,
    "hMax": 3.0
   },
@@ -206,7 +206,7 @@
    "zones": 15,
    "pr": 1,
    "garages": 6,
-   "geo": 3,
+   "geo": 14,
    "hMin": 3.45,
    "hMax": 3.85
   },
@@ -228,7 +228,7 @@
    "zones": 15,
    "pr": 0,
    "garages": 5,
-   "geo": 15,
+   "geo": 14,
    "hMin": 2.1,
    "hMax": 4.9
   },
@@ -261,7 +261,7 @@
    "zones": 17,
    "pr": 0,
    "garages": 0,
-   "geo": 16,
+   "geo": 17,
    "hMin": 0.25,
    "hMax": 2.0
   }

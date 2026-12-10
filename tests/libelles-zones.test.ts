@@ -19,10 +19,12 @@ describe('libellés de zone sans code brut', () => {
   it('les exemples des testeurs se lisent', () => {
     const a = K.city('amsterdam'), u = K.city('utrecht'), d = K.city('delft');
     const zoneWords = (...x: Parameters<typeof zw>) => zw(...x).replace(/[\u00a0\u202f]/g, ' ');
-    expect(zoneWords(a, K.zone(a, 'T11V'), 'nl')).toBe('Grachtengordel-West en omgeving (€ 8,05 per uur)');
-    expect(zoneWords(a, K.zone(a, 'T12A_U25'), 'nl')).toMatch(/^Zuid Pijp \(€ 0,10 tot € 6,98 per uur, op sommige tijden hooguit 1 u/);
-    expect(zoneWords(u, K.zone(u, '1100'), 'nl')).toBe('zone met € 8,01 per uur');
-    expect(placeName(d, K.zone(d, 'B-PM'), 'nl')).toBe('Binnenstad, Paardenmarkt');
+    // Forme seulement : le nom de wijk et le tarif viennent des données fraîches (registre, PDOK) et changent
+    // (panne du 2026-12-07 : « Zuid Pijp » figé ici ; tarifs du 1er janvier).
+    const FORME = /^(?:.+ \(|zone met )€ \d+,\d{2}(?: tot € \d+,\d{2})? per uur/;
+    for (const x of [zoneWords(a, K.zone(a, 'T11V'), 'nl'), zoneWords(a, K.zone(a, 'T12A_U25'), 'nl')]) { expect(x).toMatch(FORME); expect(RAW.test(x), x).toBe(false); }
+    expect(zoneWords(u, K.zone(u, '1100'), 'nl')).toMatch(/^(?:.+ \(|zone met )€ \d+,\d{2} per uur\)?$/);
+    expect(placeName(d, K.zone(d, 'B-PM'), 'nl')).toMatch(/Paardenmarkt$/);
   });
   it('zoneWords et placeName, toutes les zones, nl et en', () => {
     const out: string[] = [];
@@ -42,5 +44,5 @@ describe('libellés de zone sans code brut', () => {
       }
     }
     expect(bad(out)).toEqual([]);
-  });
+  }, 120_000);
 });

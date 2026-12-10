@@ -12,7 +12,10 @@ export const CURRENCY = 'EUR';
 export const YEAR = 2026;
 /** Année de création du site — signal d'ancienneté (RECETTE §8.0). */
 export const SITE_FOUNDED = '2026';
-export const LAST_UPDATED = '2026-11-13';
+/** Date de mise à jour : celle du dernier commit qui touche le contenu (scripts/date-maj.mjs, prebuild ; MASTERFACTORY IV.8.2). */
+export { date as LAST_UPDATED } from './date-maj.json';
+/** Date de mise en ligne (datePublished), fixe. */
+export const DATE_PUBLISHED = '2026-11-13';
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"nl": "Onafhankelijke uitgever van parkeerrekenhulpen op basis van het Nationaal Parkeer Register (open data RDW)", "en": "Independent publisher of parking-cost calculators built on the Dutch National Parking Register (RDW open data)"};
 export const AUTHOR_DESC: Record<string, string> = {"nl": "Radif Partners leest de open parkeerdata van het Nationaal Parkeer Register (NPR), die de RDW onder CC0 publiceert, en rekent er per gemeente en per zone mee uit wat een uur, een dag of een avond parkeren kost en op welke dagen en tijden u betaalt. Vergunningtarieven en de kosten van een naheffingsaanslag komen uit de parkeerbelastingverordening van elke gemeente. Wij zijn geen gemeente, geen parkeerbedrijf en geen betaalapp; wij verkopen niets en vragen geen gegevens.", "en": "Radif Partners reads the open data of the Dutch National Parking Register (NPR), published by the RDW under CC0, and works out per municipality and per zone what an hour, a day or an evening of parking costs and on which days and hours you pay. Permit prices and the cost of a parking penalty (naheffingsaanslag) come from each municipality's parking tax by-law. We are not a municipality, a parking operator or a payment app; we sell nothing and ask for no personal data."};

@@ -1,7 +1,7 @@
 /**
  * Adres → zone. L'adresse tapée part vers la Locatieserver de PDOK (Kadaster, API publique) qui rend la commune et
  * les coordonnées ; la zone est trouvée dans le navigateur par point-dans-polygone sur la géométrie du Nationaal
- * Parkeer Register (public/data/geo/<stad>.json). Là où le registre n'a pas de géométrie (ZONDER_KAART : Utrecht, Maastricht),
+ * Parkeer Register (public/data/geo/<stad>.json). Là où le registre n'a pas de géométrie (ZONDER_KAART, tirée de index.json : Maastricht en 2026-12),
  * on le dit sous le champ et après la recherche et on laisse choisir la zone dans la liste. Le résultat recharge la rekenhulp avec ?stad=…&zone=….
  */
 import { useState } from 'react';

@@ -19,7 +19,8 @@
    "q": [
     "€ 77,70",
     "€ 54,78",
-    "€ 164,34"
+    "€ 164,34",
+    "Zone A1: € 8,01 b. Zone A2: € 6,94 c. Zone BC: € 5,34"
    ],
    "verg": {
     "bedrag": 54.78,
@@ -218,7 +219,7 @@
   }
  },
  "jaar2027": {
-  "read": "2026-11-22",
+  "read": "2026-12-10",
   "naheffingMax": {
    "bedrag": 84.3,
    "van": 82.0,
@@ -233,7 +234,7 @@
     "q": [
      "bedragen, ter zake van de belasting bedoeld in artikel 2, eerste lid, onderdeel a: € 78,41",
      "Per maand: € 56,75 b. Per kwartaal: € 170,25",
-     "Zone A1: € 8,30"
+     "Zone A1: € 8,30 b. Zone A2: € 7,19 c. Zone BC: € 5,53"
     ],
     "verg": {
      "bedrag": 56.75,
@@ -241,11 +242,23 @@
      "nl": "Eerste bewonersvergunning zone A1: € 56,75 per maand (€ 170,25 per kwartaal)",
      "en": "First resident permit, zone A1: €56.75 a month (€170.25 a quarter)"
     },
-    "uur": {
-     "zone": "A1",
-     "oud": 8.01,
-     "nieuw": 8.3
-    }
+    "uur": [
+     {
+      "zone": "A1",
+      "oud": 8.01,
+      "nieuw": 8.3
+     },
+     {
+      "zone": "A2",
+      "oud": 6.94,
+      "nieuw": 7.19
+     },
+     {
+      "zone": "BC",
+      "oud": 5.34,
+      "nieuw": 5.53
+     }
+    ]
    },
    "groningen": {
     "file": "2027/Groningen",
@@ -261,6 +274,70 @@
      "per": "jaar",
      "nl": "Bewonersvergunning eerste zone (Binnenstad): € 408,80 per jaar; tweede zone € 138,70",
      "en": "Resident permit, first zone (city centre): €408.80 a year; second zone €138.70"
+    }
+   },
+   "arnhem": {
+    "file": "2027/Arnhem",
+    "src": "vo27_arnhem",
+    "nah": 84.3,
+    "q": [
+     "onderdeel a bedragen: 84,30",
+     "Bewonersvergunning, per jaar: 152,00",
+     "Bewonersvergunning per half jaar: 90,00"
+    ],
+    "verg": {
+     "bedrag": 152.0,
+     "per": "jaar",
+     "nl": "Bewonersvergunning: € 152,00 per jaar (€ 90,00 per half jaar)",
+     "en": "Resident permit: €152.00 a year (€90.00 for six months)"
+    }
+   },
+   "eindhoven": {
+    "file": "2027/Eindhoven",
+    "src": "vo27_eindhoven",
+    "nah": 61.0,
+    "q": [
+     "bedragen € 61,00",
+     "Eerste bewonersparkeervergunning in het centrum € 19,60 € 235,20",
+     "Eerste bewonersparkeervergunning in de schilwijk en buiten de Ring € 12,10 € 145,20"
+    ],
+    "verg": {
+     "bedrag": 235.2,
+     "per": "jaar",
+     "nl": "Eerste bewonersvergunning centrum: € 19,60 per maand (€ 235,20 per jaar); schilwijk en buiten de Ring € 12,10 per maand",
+     "en": "First resident permit, centre: €19.60 a month (€235.20 a year); inner suburbs and outside the ring road €12.10 a month"
+    }
+   },
+   "rotterdam": {
+    "file": "2027/Rotterdam",
+    "src": "vo27_rotterdam",
+    "nah": 84.3,
+    "q": [
+     "€ 84,30 te verhogen met één uur",
+     "eerste vergunning voor bewoners 116,40 9,70",
+     "elke volgende vergunning voor bewoners 314,40"
+    ],
+    "verg": {
+     "bedrag": 116.4,
+     "per": "jaar",
+     "nl": "Eerste vergunning voor bewoners bij een parkeerautomaat: € 116,40 per jaar (€ 9,70 per maand); elke volgende € 314,40",
+     "en": "First resident permit at metered spaces: €116.40 a year (€9.70 a month); each further permit €314.40"
+    }
+   },
+   "maastricht": {
+    "file": "2027/Maastricht",
+    "src": "vo27_maastricht",
+    "nah": 82.0,
+    "q": [
+     "bedragen € 82,00 Deze worden verhoogd met het ter plaatse geldende tarief van het 1 e uur",
+     "-1 e vergunning € 31,03 Maand",
+     "-1 e vergunning € 5,19 Maand"
+    ],
+    "verg": {
+     "bedrag": 31.03,
+     "per": "maand",
+     "nl": "Eerste vergunning Binnenstad: € 31,03 per maand; Overig Gebied € 5,19 per maand",
+     "en": "First permit, city centre: €31.03 a month; rest of the city €5.19 a month"
     }
    }
   }
@@ -425,6 +502,34 @@
    "label": {
     "nl": "Gemeente Groningen: Verordening op de heffing en invordering van parkeerbelastingen Groningen 2027",
     "en": "Municipality of Groningen: Verordening op de heffing en invordering van parkeerbelastingen Groningen 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_arnhem": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR770221/1",
+   "label": {
+    "nl": "Gemeente Arnhem: Verordening parkeren en parkeerbelastingen Arnhem 2027",
+    "en": "Municipality of Arnhem: Verordening parkeren en parkeerbelastingen Arnhem 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_eindhoven": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR769133/1",
+   "label": {
+    "nl": "Gemeente Eindhoven: Verordening op de heffing en de invordering van parkeerbelastingen 2027",
+    "en": "Municipality of Eindhoven: Verordening op de heffing en de invordering van parkeerbelastingen 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_rotterdam": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR770270/1",
+   "label": {
+    "nl": "Gemeente Rotterdam: Verordening parkeerregulering en parkeerbelastingen 2027",
+    "en": "Municipality of Rotterdam: Verordening parkeerregulering en parkeerbelastingen 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_maastricht": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR670922/18",
+   "label": {
+    "nl": "Gemeente Maastricht: Verordening parkeerregulering en parkeerbelastingen, tarieven vanaf 1 januari 2027",
+    "en": "Municipality of Maastricht: Verordening parkeerregulering en parkeerbelastingen, tarieven vanaf 1 januari 2027 (parking tax by-law)"
    }
   }
  }
