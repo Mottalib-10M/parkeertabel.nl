@@ -1,4 +1,5 @@
 /** Pièces communes des simulateurs : carte de résultat, lignes de détail, choix, lien de partage. */
+import { lienPartage } from '../../lib/url-state';
 import { useState, type ReactNode } from 'react';
 
 /* Testeurs du 2026-11-10 : l'hypothèse d'un chiffre se lit AVANT lui, en gras (« Si vive fuera de casa »), et la
@@ -47,7 +48,7 @@ export function Choice<T extends string>({ id, label, value, options, onChange, 
 
 export function ShareRow({ methodHref, labels }: { methodHref?: string; labels: { copyLink: string; copied: string; print: string; howComputed: string } }) {
   const [copied, setCopied] = useState(false);
-  const copy = () => { try { navigator.clipboard?.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* pas de presse-papiers */ } };
+  const copy = () => { try { navigator.clipboard?.writeText(lienPartage()); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* pas de presse-papiers */ } };
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-navy-600">
       <button type="button" onClick={copy} className="underline hover:text-navy-900">{copied ? labels.copied : labels.copyLink}</button>
