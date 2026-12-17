@@ -46,6 +46,7 @@ describe('outils', () => {
   it('jaar2027 rotterdam : 116,40 par an (verordening 2027 publiée le 2026-11-12)', () => expect(runTool('jaar2027', 'nl', { stad: 'rotterdam' }).value).toBe(`${formatMoney(116.4, 2, 'nl')} per jaar`));
   it('jaar2027 zwolle : pas encore publié', () => { const o = runTool('jaar2027', 'nl', { stad: 'zwolle' }); expect(o.value).toBe('nog niet gepubliceerd'); expect(JSON.stringify(o)).not.toMatch(/undefined|NaN/); });
   it('jaar2027 (en) groningen', () => expect(runTool('jaar2027', 'en', { stad: 'groningen' }).value).toBe(`${formatMoney(408.8, 2, 'en')} a year`));
+  it('jaar2027 groningen : uurtarief binnenstad 5,00 → 6,00 (verordening 2027, lu le 2026-12-17)', () => { const nl = JSON.stringify(runTool('jaar2027', 'nl', { stad: 'groningen' })), en = JSON.stringify(runTool('jaar2027', 'en', { stad: 'groningen' })); expect(nl).toContain(`${formatMoney(5, 2, 'nl')} → ${formatMoney(6, 2, 'nl')}`); expect(en).toContain('zone Oranjewijk, Schildersbuurt and other areas around the centre'); expect(en).not.toContain('andere wijken'); });
   for (const s of CITY_PAGES) it(`kosten ${s} : la zone centrale est payante`, () => expect(runTool('kosten', 'nl', { stad: s }, { zone: defaultZone(K.city(s)).i }).value).not.toBe('€ 0,00'));
 });
 // Audit 2026-12-10 : la table GEOMETRIE est datée jj/mm/aaaa et a plusieurs lignes par zone ; build-npr.py n'en gardait

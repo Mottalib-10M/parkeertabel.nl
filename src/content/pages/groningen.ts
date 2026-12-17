@@ -1,13 +1,16 @@
 import { definePage } from '../../lib/page-types';
 import { facts, rateRows, weekRows, eur, num, hhmm } from './_f';
+import { J27 } from '../../lib/tool-specs';
 
 const f = facts('groningen');
 const st = f.st!;
+// 2027 : verordening parkeerbelastingen Groningen 2027 (CVDR769944), gelezen op 2026-12-17.
+const g27 = J27.steden.groningen, gu = g27.uur!;
 
 export default definePage({
   id: 'groningen', group: 'stad', order: 5, tool: 'kosten', toolArg: { stad: 'groningen' }, city: 'groningen',
   related: ['home', 'vergunning', 'gratis', 'naheffing'],
-  sources: ['npr_tarief', 'npr_tijdvak', 'npr_geo', 'vo_groningen'],
+  sources: ['npr_tarief', 'npr_tijdvak', 'npr_geo', 'vo_groningen', 'vo27_groningen'],
   nl: {
     slug: 'parkeren-groningen',
     nav: 'Parkeren in Groningen', card: `Binnen de Diepenring ${eur(f.z.h, 'nl')} per uur, zondag tot ${hhmm(f.sun[0][1])}, vergunning per jaar`,
@@ -29,7 +32,8 @@ ${h.table(['Uurtarief', 'Zones', 'Bijvoorbeeld'], rateRows('groningen', 'nl'), '
 <p>Doordeweeks en op zaterdag is de dag lang, op zondag kort. Na middernacht betaalt niemand meer.</p>
 ${h.table(['Dag', 'Betaald (uurtarief)'], weekRows('groningen', 'nl'), `Betaaltijden in ${f.zn}`)}
 <h2>Boete en vergunning</h2>
-<p>De kosten van een naheffingsaanslag zijn ${h.eur(st.nah)}, gelijk aan het wettelijke maximum. ${st.verg.nl}. Beide bedragen staan in de ${h.src('vo_groningen', 'Groningse verordening parkeerbelastingen 2026')}. Vergelijk met andere steden op ${h.a('vergunning', 'de vergunningspagina')}. Bezoekers van bewoners parkeren vaak via een bezoekersregeling; die staat niet in het register en rekent de site niet uit.</p>`,
+<p>De kosten van een naheffingsaanslag zijn ${h.eur(st.nah)}, gelijk aan het wettelijke maximum. ${st.verg.nl}. Beide bedragen staan in de ${h.src('vo_groningen', 'Groningse verordening parkeerbelastingen 2026')}. Vergelijk met andere steden op ${h.a('vergunning', 'de vergunningspagina')}. Bezoekers van bewoners parkeren vaak via een bezoekersregeling; die staat niet in het register en rekent de site niet uit.</p>
+<p>In 2027 gaat de ${h.src('vo27_groningen', 'verordening parkeerbelastingen Groningen 2027')} in. Een uur parkeren in de binnenstad kost dan ${h.eur(gu[0].nieuw)} in plaats van ${h.eur(gu[0].oud)}; de Hortusbuurt en Binnenstad-Oost vallen onder hetzelfde tarief. In de wijken rond het centrum, zoals de Oranjewijk en de Schildersbuurt, gaat het uur van ${h.eur(gu[1].oud)} naar ${h.eur(gu[1].nieuw)}, in buitenwijken als Paddepoel en Selwerd van ${h.eur(gu[2].oud)} naar ${h.eur(gu[2].nieuw)}. De bewonersvergunning in de binnenstad wordt ${h.eur(g27.verg.bedrag)} per jaar en de kosten van een naheffingsaanslag ${h.eur(g27.nah)}, het nieuwe wettelijke maximum. Alles over 2027 per stad staat op ${h.a('jaar-2027', 'parkeren in 2027')}.</p>`,
   },
   en: {
     slug: 'parking-groningen',
@@ -52,6 +56,7 @@ ${h.table(['Hourly rate', 'Zones', 'For example'], rateRows('groningen', 'en'), 
 <p>Weekdays and Saturday are long, Sunday is short. After midnight nobody pays.</p>
 ${h.table(['Day', 'Paid hours (hourly rate)'], weekRows('groningen', 'en'), `Paid hours in ${f.zn}`)}
 <h2>Fines and permits</h2>
-<p>The costs of a parking penalty are ${h.eur(st.nah)}, equal to the legal maximum. ${st.verg.en}. Both amounts are in the ${h.src('vo_groningen', 'Groningen 2026 parking tax by-law')}. Compare with other cities on ${h.a('vergunning', 'the permit page')}. Residents’ visitors often park under a visitor scheme; it is not in the register and the site does not calculate it.</p>`,
+<p>The costs of a parking penalty are ${h.eur(st.nah)}, equal to the legal maximum. ${st.verg.en}. Both amounts are in the ${h.src('vo_groningen', 'Groningen 2026 parking tax by-law')}. Compare with other cities on ${h.a('vergunning', 'the permit page')}. Residents’ visitors often park under a visitor scheme; it is not in the register and the site does not calculate it.</p>
+<p>In 2027 the ${h.src('vo27_groningen', 'Groningen 2027 parking tax by-law')} takes effect. An hour in the old town then costs ${h.eur(gu[0].nieuw)} instead of ${h.eur(gu[0].oud)}; the Hortusbuurt and Binnenstad-Oost move to the same rate. In the areas around the centre, such as the Oranjewijk and the Schildersbuurt, an hour goes from ${h.eur(gu[1].oud)} to ${h.eur(gu[1].nieuw)}, and in outer areas such as Paddepoel and Selwerd from ${h.eur(gu[2].oud)} to ${h.eur(gu[2].nieuw)}. The old town resident permit becomes ${h.eur(g27.verg.bedrag)} a year and penalty costs ${h.eur(g27.nah)}, the new legal cap. Everything about 2027 by city is on ${h.a('jaar-2027', 'parking in 2027')}.</p>`,
   },
 });

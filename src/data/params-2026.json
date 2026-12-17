@@ -219,7 +219,7 @@
   }
  },
  "jaar2027": {
-  "read": "2026-12-10",
+  "read": "2026-12-17",
   "naheffingMax": {
    "bedrag": 84.3,
    "van": 82.0,
@@ -267,7 +267,34 @@
     "q": [
      "bedragen € 84,30",
      "(Bewonersvergunning eerste zone): € 408,80",
-     "(Bewonersvergunning tweede zone): € 138,70"
+     "(Bewonersvergunning tweede zone): € 138,70",
+     "Binnenstad, Binnenstad-Oost en Hortusbuurt: € 6,00 per uur",
+     "Kop van Oost: € 4,70 per uur",
+     "Corpus den Hoorn: € 2,80 per uur"
+    ],
+    "q26": [
+     "parkeergebied Binnenstad: € 5,00 per uur",
+     "Kop van Oost: € 4,50 per uur",
+     "Corpus den Hoorn: € 2,70 per uur"
+    ],
+    "uur": [
+     {
+      "zone": "Binnenstad",
+      "oud": 5.0,
+      "nieuw": 6.0
+     },
+     {
+      "zone": "Oranjewijk, Schildersbuurt en andere wijken rond het centrum",
+      "zoneEn": "Oranjewijk, Schildersbuurt and other areas around the centre",
+      "oud": 4.5,
+      "nieuw": 4.7
+     },
+     {
+      "zone": "Paddepoel, Selwerd, Helpman en andere buitenwijken",
+      "zoneEn": "Paddepoel, Selwerd, Helpman and other outer areas",
+      "oud": 2.7,
+      "nieuw": 2.8
+     }
     ],
     "verg": {
      "bedrag": 408.8,

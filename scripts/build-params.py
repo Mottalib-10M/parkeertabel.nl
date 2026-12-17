@@ -62,13 +62,16 @@ for name, (cid, t) in V2027.items():
     a_, v_ = cid.split('_')
     src[f'vo27_{name.lower()}'] = {'url': f'https://lokaleregelgeving.overheid.nl/{a_}/{v_}', 'label': {'nl': f'Gemeente {name}: {t}', 'en': f'Municipality of {name}: {t} (parking tax by-law)'}}
 JAAR2027 = {
- 'read': '2026-12-10',
+ 'read': '2026-12-17',
  'naheffingMax': {'bedrag': 84.30, 'van': 82.00, 'ingang': '2027-01-01', 'src': 'stcrt_2026_26024'},
  'steden': {
   'utrecht': {'file': '2027/Utrecht', 'src': 'vo27_utrecht', 'nah': 78.41, 'q': ['bedragen, ter zake van de belasting bedoeld in artikel 2, eerste lid, onderdeel a: € 78,41', 'Per maand: € 56,75 b. Per kwartaal: € 170,25', 'Zone A1: € 8,30 b. Zone A2: € 7,19 c. Zone BC: € 5,53'],
     'verg': {'bedrag': 56.75, 'per': 'maand', 'nl': 'Eerste bewonersvergunning zone A1: € 56,75 per maand (€ 170,25 per kwartaal)', 'en': 'First resident permit, zone A1: €56.75 a month (€170.25 a quarter)'},
     'uur': [{'zone': 'A1', 'oud': 8.01, 'nieuw': 8.30}, {'zone': 'A2', 'oud': 6.94, 'nieuw': 7.19}, {'zone': 'BC', 'oud': 5.34, 'nieuw': 5.53}]},
-  'groningen': {'file': '2027/Groningen', 'src': 'vo27_groningen', 'nah': 84.30, 'q': ['bedragen € 84,30', '(Bewonersvergunning eerste zone): € 408,80', '(Bewonersvergunning tweede zone): € 138,70'],
+  'groningen': {'file': '2027/Groningen', 'src': 'vo27_groningen', 'nah': 84.30, 'q': ['bedragen € 84,30', '(Bewonersvergunning eerste zone): € 408,80', '(Bewonersvergunning tweede zone): € 138,70', 'Binnenstad, Binnenstad-Oost en Hortusbuurt: € 6,00 per uur', 'Kop van Oost: € 4,70 per uur', 'Corpus den Hoorn: € 2,80 per uur'],
+    # Uurtarieven 2026 (q26) gelezen in data-raw/cvdr/Groningen.xml, 2027 in data-raw/cvdr/2027/Groningen.xml (2026-12-17).
+    'q26': ['parkeergebied Binnenstad: € 5,00 per uur', 'Kop van Oost: € 4,50 per uur', 'Corpus den Hoorn: € 2,70 per uur'],
+    'uur': [{'zone': 'Binnenstad', 'oud': 5.00, 'nieuw': 6.00}, {'zone': 'Oranjewijk, Schildersbuurt en andere wijken rond het centrum', 'zoneEn': 'Oranjewijk, Schildersbuurt and other areas around the centre', 'oud': 4.50, 'nieuw': 4.70}, {'zone': 'Paddepoel, Selwerd, Helpman en andere buitenwijken', 'zoneEn': 'Paddepoel, Selwerd, Helpman and other outer areas', 'oud': 2.70, 'nieuw': 2.80}],
     'verg': {'bedrag': 408.80, 'per': 'jaar', 'nl': 'Bewonersvergunning eerste zone (Binnenstad): € 408,80 per jaar; tweede zone € 138,70', 'en': 'Resident permit, first zone (city centre): €408.80 a year; second zone €138.70'}},
   'arnhem': {'file': '2027/Arnhem', 'src': 'vo27_arnhem', 'nah': 84.30, 'q': ['onderdeel a bedragen: 84,30', 'Bewonersvergunning, per jaar: 152,00', 'Bewonersvergunning per half jaar: 90,00'],
     'verg': {'bedrag': 152.00, 'per': 'jaar', 'nl': 'Bewonersvergunning: € 152,00 per jaar (€ 90,00 per half jaar)', 'en': 'Resident permit: €152.00 a year (€90.00 for six months)'}},

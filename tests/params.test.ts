@@ -12,6 +12,8 @@ describe.skipIf(!XML)('montants lus dans les verordeningen', () => {
   it('maximum wettelijk', () => expect(texte(P.naheffingMax.file)).toContain(P.naheffingMax.q));
   // 2027 : verordeningen déjà publiées au CVDR le 2026-11-22 (data-raw/cvdr/2027).
   for (const [slug, s] of Object.entries(P.jaar2027.steden)) it(`${slug} 2027`, () => { const t = texte(s.file); for (const q of s.q) expect(t, `${slug} 2027: « ${q} »`).toContain(q); });
+  // Uurtarieven 2026 naast 2027 (Groningen, 2026-12-17) : het oude bedrag staat in de verordening 2026.
+  it('groningen uur 2026', () => { const t = texte('Groningen'); for (const q of P.jaar2027.steden.groningen.q26) expect(t, q).toContain(q); });
 });
 describe('maximum 2027 (Staatscourant 2026, 26024)', () => {
   it('84,30 au 1er janvier 2027, au-dessus de 2026', () => {
