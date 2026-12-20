@@ -18,6 +18,7 @@ import { libellesTrame } from '../../lib/libelles-trame';
 
 interface Props { kind: string; lang: Lang; arg?: string; methodHref?: string; idPrefix?: string }
 
+const TAAL = 'pt-taal';
 export default function SpecTool({ kind, lang, arg, methodHref, idPrefix = 't' }: Props) {
   const ui = t(lang);
   const lib = { ...libellesTrame(lang), ...ui.trama };
@@ -40,9 +41,16 @@ export default function SpecTool({ kind, lang, arg, methodHref, idPrefix = 't' }
     for (const i of spec.inputs) if (i.hoy) next[i.id] = i.hoy === 'dia' ? hoy.getDate() : i.hoy === 'anio' ? hoy.getFullYear() : String(hoy.getMonth() + 1);
     const u = readParams(window.location.search);
     if ([...u.keys()].length) { for (const i of spec.inputs) poner(i.id, u.get(i.id)); setV(next); return; }
+    // Taalwissel: stad, zone, dag, tijd en duur gaan mee naar dezelfde rekenhulp in de andere taal (sessionStorage, één keer gelezen).
+    try { const g = JSON.parse(sessionStorage.getItem(TAAL) || 'null'); sessionStorage.removeItem(TAAL); if (g?.kind === kind) for (const [k, x] of Object.entries(g.v)) poner(k, String(x)); } catch { /* geen opslag: het voorbeeld blijft */ }
     setV(next);
   }, []);
   const rv = useMemo(() => resolve(spec.inputs, v), [v, spec]);
+  const rvRef = useRef(rv); rvRef.current = rv;
+  useEffect(() => {
+    const keep = (e: MouseEvent) => { if (escrito.current && (e.target as Element).closest?.('a[hreflang]')) try { sessionStorage.setItem(TAAL, JSON.stringify({ kind, v: rvRef.current })); } catch { /* niets bewaard */ } };
+    document.addEventListener('click', keep); return () => document.removeEventListener('click', keep);
+  }, [kind]);
   useEffect(() => updateURL(rv as Record<string, string | number>), [rv]);
   const out = useMemo(() => spec.run(rv), [rv, spec]);
   // Un seul événement de réussite par session et par outil : après une action du visiteur ET une zone choisie (un montant

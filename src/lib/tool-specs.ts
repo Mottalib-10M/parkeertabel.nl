@@ -134,7 +134,9 @@ const DAG = (l: Lang): Input => ({ kind: 'select', id: 'dag', label: T(l, 'Dag',
 const AANKOMST = (l: Lang): Input => ({ kind: 'select', id: 'aankomst', label: T(l, 'Aankomst', 'Arrival'), def: '600', options: timeOpts() });
 const duurOpts = (l: Lang): Opt[] => [0.25, 0.5, 0.75, ...Array.from({ length: 47 }, (_, i) => 1 + i * 0.5)].map((h) => ({ value: String(h), label: h < 1 ? `${h * 60} min` : `${formatNumber(h, h % 1 ? 1 : 0, l)} ${T(l, 'uur', h === 1 ? 'hour' : 'hours')}` }));
 /** Une liste, plus un nombre d'heures à taper : « 120 » (minutes) devenait 24 heures (testeur 2026-12-20). */
-const DUUR = (l: Lang, def = 2): Input => ({ kind: 'select', id: 'duur', label: T(l, 'Hoe lang parkeert u?', 'How long will you park?'), def: String(def), options: duurOpts(l) });
+const DUUR = (l: Lang, def = 2): Input => ({ kind: 'select', id: 'duur', label: T(l, 'Hoe lang parkeert u?', 'How long will you park?'), def: String(def), options: duurOpts(l),
+  // Testeur passe 3 (2026-12-20) : 120 heures cherchées ; la limite est dite, rien n'est tronqué en silence.
+  help: T(l, 'Tot 24 uur. Langer parkeren? Reken elke dag apart: betaaltijden en tarieven verschillen per dag.', 'Up to 24 hours. Parking longer? Work out each day on its own: paid hours and rates differ by day.') });
 /** Heure de départ : « 12:00 », ou « woensdag 01:30 » quand le stationnement passe minuit. */
 const vertrekText = (d: number, st: number, dur: number, l: Lang) => (st + dur < 1440 ? hhmm(st + dur) : `${dayName(K.dayAfter(d), l)} ${hhmm(st + dur - 1440)}`);
 
