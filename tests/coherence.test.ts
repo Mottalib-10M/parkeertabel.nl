@@ -168,7 +168,8 @@ describe('zone : pas de valeur par défaut, libellés lisibles', () => {
     const opts = optsOf(spec.inputs.find((i) => i.id === 'zone') as SelectIn, { stad: 'amsterdam' });
     const t11a = opts.find((o) => o.value === 'T11A')!;
     // 5e tour : plus de « Tariefzone 1 (T11A) » ; le code ne reste qu'en mention « registercode ».
-    expect(t11a.label).toBe(`Zone · ${formatMoney(K.zone(K.city('amsterdam'), 'T11A').h, 2, 'nl')} per uur · registercode T11A`);
+    // 2026-12-20 : le code qui départage vient en tête (la fin de ligne est coupée sur téléphone).
+    expect(t11a.label).toBe(`Registercode T11A · ${formatMoney(K.zone(K.city('amsterdam'), 'T11A').h, 2, 'nl')} per uur`);
     for (const o of opts) expect(o.label, o.label).not.toMatch(/\b(ma|di|wo|do|vr|za|zo)-(ma|di|wo|do|vr|za|zo)\s+\d/);
   });
   it('les heures payantes de la zone choisie sont dites en clair sous la liste', () => {

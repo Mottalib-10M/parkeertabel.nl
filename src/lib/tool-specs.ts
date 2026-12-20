@@ -76,11 +76,18 @@ export function zoneWords(c: K.City, z: K.Zone, l: Lang, rate = true): string {
 export const inZoneW = (c: K.City, z: K.Zone, l: Lang) => zoneWords(c, z, l);
 /** Code du registre, sans le numéro de gemeente de tête (« 363_PRAR » → « PRAR »). */
 const regCode = (z: K.Zone) => z.i.replace(/^\d+_(?=\S)/, '');
-const zoneLabel = (c: K.City, z: K.Zone, l: Lang) => {
-  const name = z.k === 'pr' ? `P+R ${placeName(c, z, l).replace(/^P\+R\s*/i, '') || regCode(z)}` : placeName(c, z, l) || 'Zone';
-  if (z.h > 0) return `${name} · ${perU(z.h, l)}`;
-  if (z.x) return `${name} · ${T(l, 'oplopend tarief', 'rising rate')}`;
-  return `${name} · ${T(l, 'dagkaart', 'day ticket')}`;
+/** Durée maximale d'une zone quand toutes ses plages payantes en ont une (Kiss&Ride, kortparkeren) ; 0 sinon. */
+const capOf = (c: K.City, z: K.Zone) => { const paid = z.w.filter((w) => K.hourly(c, w[3]) > 0), caps = paid.map((w) => w[4]).filter((m) => m > 0); return caps.length && caps.length === paid.length ? Math.min(...caps) : 0; };
+/** Ce qui départage deux zones vient EN TÊTE (durée maximale, code du registre) : sur téléphone la liste coupe la fin
+ *  de la ligne, et « Zone · € 8,05 per uur · registercode T11 » ne se distinguait plus de T11A (testeur 2026-12-20). */
+const zoneLabel = (c: K.City, z: K.Zone, l: Lang, code = false) => {
+  const pn = placeName(c, z, l), cap = capOf(c, z);
+  const name = z.k === 'pr' ? `P+R ${pn.replace(/^P\+R\s*/i, '') || regCode(z)}` : pn || (code ? '' : 'Zone');
+  const head = [cap ? `max. ${duree(cap, l)}` : '', code ? `registercode ${regCode(z)}` : '', name].filter(Boolean).join(' · ');
+  const tete = `${head.charAt(0).toUpperCase()}${head.slice(1)}`;
+  if (z.h > 0) return `${tete} · ${perU(z.h, l)}`;
+  if (z.x) return `${tete} · ${T(l, 'oplopend tarief', 'rising rate')}`;
+  return `${tete} · ${T(l, 'dagkaart', 'day ticket')}`;
 };
 /** Aucune zone n'est choisie d'avance : la zone fixe le montant, une zone pré-remplie donnait un faux résultat à qui
  *  ne la changeait pas (testeurs 2026-11-14, 3e tour). La première option invite à choisir. */
@@ -94,7 +101,7 @@ const zoneOpts = (l: Lang, kinds: Array<K.Zone['k']> = ['straat', 'pr']) => (v: 
   const labels = list.map((z) => zoneLabel(c, z, l));
   const count = (xs: string[], x: string) => xs.filter((y) => y === x).length;
   return [{ value: GEEN_ZONE, label: T(l, `Kies uw zone in ${c.n}`, `Choose your zone in ${c.n}`) },
-    ...list.map((z, i) => ({ value: z.i, label: count(labels, labels[i]) > 1 || !placeName(c, z, l) ? `${labels[i]} · registercode ${regCode(z)}` : labels[i] }))];
+    ...list.map((z, i) => ({ value: z.i, label: count(labels, labels[i]) > 1 || !placeName(c, z, l) ? zoneLabel(c, z, l, true) : labels[i] }))];
 };
 const DAGEN_KORT: Record<Lang, string[]> = { nl: DAYS.nl, en: DAYS.en };
 /** Heures payantes d'une zone sur la semaine, en clair : « maandag tot en met zaterdag 09:00-24:00, zondag 12:00-24:00 ». */
@@ -114,7 +121,10 @@ export function paidHoursText(c: K.City, z: K.Zone, l: Lang): string {
 const zoneHelp = (l: Lang) => (v: V) => {
   const c = K.city(s(v, 'stad')), z = c.z.find((x) => x.i === s(v, 'zone'));
   if (!z) return T(l, 'De zone bepaalt het bedrag. Hij staat op de parkeerautomaat en in uw parkeerapp. Weet u hem niet? Zoek hierboven op adres.', 'The zone sets the amount. It is on the parking meter and in your parking app. Not sure? Search by address above.');
-  return T(l, `Betaald: ${paidHoursText(c, z, l)}. Buiten die uren gratis.`, `Paid: ${paidHoursText(c, z, l)}. Free outside those hours.`);
+  // Sous la liste : le nom entier, le code et la durée maximale de la zone choisie, puis ses heures payantes.
+  const cap = capOf(c, z), nom = placeName(c, z, l) || T(l, 'zone zonder naam in het register', 'zone with no name in the register');
+  return T(l, `Gekozen: ${nom} (registercode ${regCode(z)})${cap ? `, hooguit ${duree(cap, l)} achter elkaar` : ''}. Betaald: ${paidHoursText(c, z, l)}. Buiten die uren gratis.`,
+    `Chosen: ${nom} (registercode ${regCode(z)})${cap ? `, ${duree(cap, l)} at most in one go` : ''}. Paid: ${paidHoursText(c, z, l)}. Free outside those hours.`);
 };
 const dayOpts = (l: Lang): Opt[] => [1, 2, 3, 4, 5, 6, 7].map((d) => ({ value: String(d), label: dayName(d, l) }));
 const timeOpts = (): Opt[] => Array.from({ length: 48 }, (_, i) => ({ value: String(i * 30), label: hhmm(i * 30) }));
@@ -122,7 +132,11 @@ const STAD = (l: Lang, def: string): Input => ({ kind: 'select', id: 'stad', lab
 const ZONE = (l: Lang, kinds?: Array<K.Zone['k']>): Input => ({ kind: 'select', id: 'zone', label: T(l, 'Zone', 'Zone'), def: GEEN_ZONE, options: zoneOpts(l, kinds), wide: true, help: zoneHelp(l) });
 const DAG = (l: Lang): Input => ({ kind: 'select', id: 'dag', label: T(l, 'Dag', 'Day'), def: '2', options: dayOpts(l) });
 const AANKOMST = (l: Lang): Input => ({ kind: 'select', id: 'aankomst', label: T(l, 'Aankomst', 'Arrival'), def: '600', options: timeOpts() });
-const DUUR = (l: Lang, def = 2): Input => ({ id: 'duur', label: T(l, 'Hoe lang parkeert u?', 'How long will you park?'), def, unit: T(l, 'uur', 'h'), decimals: 1, max: 24, help: T(l, 'In uren: 1,5 is anderhalf uur.', 'In hours: 1.5 is an hour and a half.') });
+const duurOpts = (l: Lang): Opt[] => [0.25, 0.5, 0.75, ...Array.from({ length: 47 }, (_, i) => 1 + i * 0.5)].map((h) => ({ value: String(h), label: h < 1 ? `${h * 60} min` : `${formatNumber(h, h % 1 ? 1 : 0, l)} ${T(l, 'uur', h === 1 ? 'hour' : 'hours')}` }));
+/** Une liste, plus un nombre d'heures à taper : « 120 » (minutes) devenait 24 heures (testeur 2026-12-20). */
+const DUUR = (l: Lang, def = 2): Input => ({ kind: 'select', id: 'duur', label: T(l, 'Hoe lang parkeert u?', 'How long will you park?'), def: String(def), options: duurOpts(l) });
+/** Heure de départ : « 12:00 », ou « woensdag 01:30 » quand le stationnement passe minuit. */
+const vertrekText = (d: number, st: number, dur: number, l: Lang) => (st + dur < 1440 ? hhmm(st + dur) : `${dayName(K.dayAfter(d), l)} ${hhmm(st + dur - 1440)}`);
 
 /** Plages payantes d'un jour, en clair. */
 export function spansText(c: K.City, z: K.Zone, d: number, l: Lang): string {
@@ -170,6 +184,8 @@ function kostenSpec(l: Lang, a?: Args): ToolSpec {
     run: (v) => {
       const { c, z } = cityZone(v), d = Number(s(v, 'dag')) || 2, st = n(v, 'aankomst'), dur = Math.round(Math.min(24, Math.max(0, n(v, 'duur'))) * 60);
       const when = T(l, `${duree(dur, l)} vanaf ${hhmm(st)} op ${dayName(d, l)}`, `${duree(dur, l)} from ${hhmm(st)} on ${dayName(d, l)}`);
+      // Sur l'accueil (arg `p_<ville>` = adresse de la page de la ville, dans la langue de la page) : lien vers la ville choisie.
+      const href = a?.[`p_${c.s}`]; const stadLink = href ? { href: String(href), text: T(l, `Alle zones en tarieven in ${c.n}`, `All zones and rates in ${c.n}`) } : undefined;
       if (!z) {
         // Pas encore de zone : la fourchette de la ville pour ce moment, chaque bout avec sa zone.
         const all = K.streetZones(c).map((x) => ({ x, t: K.stay(c, x, d, st, dur).total })).sort((p, q) => p.t - q.t);
@@ -183,13 +199,19 @@ function kostenSpec(l: Lang, a?: Args): ToolSpec {
           hyp: `${when}, ${zoneWords(c, hi.x, l)}`,
           sub: [T(l, `In de goedkoopste betaalde zone, ${zoneWords(c, lo.x, l)}: ${eur(lo.t, l)}.`, `In the cheapest paid zone, ${zoneWords(c, lo.x, l)}: ${eur(lo.t, l)}.`),
             T(l, 'Uw eigen bedrag? Kies hierboven uw zone, of zoek op adres.', 'Your own amount? Choose your zone above, or search by address.')].join('\n'),
-          rows: [[T(l, 'Zones waar u op dat moment niets betaalt', 'Zones where you pay nothing at that time'), `${formatNumber(free, 0, l)} / ${formatNumber(all.length, 0, l)}`]],
+          link: stadLink,
+          rows: [[T(l, 'Vertrek', 'Departure'), vertrekText(d, st, dur, l)], [T(l, 'Zones waar u op dat moment niets betaalt', 'Zones where you pay nothing at that time'), `${formatNumber(free, 0, l)} / ${formatNumber(all.length, 0, l)}`]],
           note: T(l, `Tarieven en tijden uit het Nationaal Parkeer Register (RDW, de Rijksdienst voor het Wegverkeer), stand van ${read(l)}.`, `Rates and hours from the National Parking Register (RDW, the Dutch vehicle authority), as of ${read(l)}.`),
         };
       }
-      const r = K.stay(c, z, d, st, dur), w = K.winAt(c, z, d, st);
+      const w = K.winAt(c, z, d, st);
+      // Durée demandée au-delà du maximum de la zone à l'arrivée : le grand chiffre est le prix de la durée permise,
+      // pas quatre fois le tarif présenté comme un droit de rester (testeur 2026-12-20 : 2 h en zone de 30 min).
+      const cap = w && w[4] > 0 && dur > w[4] ? w[4] : 0, vraag = dur, r = K.stay(c, z, d, st, cap || dur);
       const cheapest = z.p[0];
       const rows: Array<[string, string]> = [
+        [T(l, 'Zone in het register', 'Zone in the register'), `registercode ${regCode(z)}`],
+        [T(l, 'Vertrek', 'Departure'), cap ? T(l, `uiterlijk ${vertrekText(d, st, cap, l)}`, `${vertrekText(d, st, cap, l)} at the latest`) : vertrekText(d, st, dur, l)],
         [T(l, 'Betaalde tijd', 'Paid time'), duree(r.paid, l)],
         [T(l, 'Gratis tijd', 'Free time'), duree(r.free, l)],
         [T(l, 'Tarief bij aankomst', 'Rate on arrival'), w ? (z.x ? T(l, 'oplopend tarief', 'rising rate') : perU(K.hourly(c, w[3]), l)) : T(l, 'gratis', 'free')],
@@ -199,12 +221,14 @@ function kostenSpec(l: Lang, a?: Args): ToolSpec {
       // un stationnement de 16,10 € faisait croire qu'il fallait la payer).
       if (cheapest && cheapest.a < r.total) rows.push([T(l, `Goedkoper: ${cheapest.l}`, `Cheaper: ${cheapest.l}`), eur(cheapest.a, l)]);
       const lines = [T(l, `Op ${dayName(d, l)} betaald: ${spansText(c, z, d, l)}.`, `Paid on ${dayName(d, l)}: ${spansText(c, z, d, l)}.`)];
-      if (r.overMax) lines.push(T(l, `Let op: hier mag u maximaal ${duree(r.maxMin, l)} achter elkaar parkeren.`, `Note: the maximum stay here is ${duree(r.maxMin, l)} in one go.`));
+      if (cap) lines.unshift(T(l, `Let op: u vroeg ${duree(vraag, l)}, maar hier mag u maximaal ${duree(cap, l)} achter elkaar parkeren. Het bedrag geldt voor die ${duree(cap, l)}.`, `Note: you asked for ${duree(vraag, l)}, but the maximum stay here is ${duree(cap, l)} in one go. The amount covers those ${duree(cap, l)}.`),
+        T(l, `Langer parkeren? Kies hierboven een andere zone in ${c.n}.`, `Staying longer? Choose another zone in ${c.n} above.`));
+      else if (r.overMax) lines.push(T(l, `Let op: hier mag u maximaal ${duree(r.maxMin, l)} achter elkaar parkeren.`, `Note: the maximum stay here is ${duree(r.maxMin, l)} in one go.`));
       if (z.x) lines.push(T(l, 'Deze zone heeft een tarief dat per minuut oploopt of per blok telt: kort parkeren is duur.', 'This zone has a rate that rises by the minute or counts in blocks: short stays are expensive.'));
       if (cheapest && cheapest.a < r.total) lines.push(T(l, `Een ${cheapest.l.toLowerCase()} van ${eur(cheapest.a, l)} is hier goedkoper.`, `A ${cheapest.l} ticket of ${eur(cheapest.a, l)} is cheaper here.`));
       return {
-        label: T(l, `Parkeerkosten in ${c.n}`, `Parking cost in ${c.n}`), value: eur(r.total, l),
-        hyp: `${when}, ${inZoneW(c, z, l)}`,
+        label: cap ? T(l, `Parkeerkosten in ${c.n}, voor de toegestane ${duree(cap, l)}`, `Parking cost in ${c.n}, for the ${duree(cap, l)} allowed`) : T(l, `Parkeerkosten in ${c.n}`, `Parking cost in ${c.n}`), value: eur(r.total, l),
+        hyp: `${cap ? T(l, `${duree(cap, l)} vanaf ${hhmm(st)} op ${dayName(d, l)}`, `${duree(cap, l)} from ${hhmm(st)} on ${dayName(d, l)}`) : when}, ${inZoneW(c, z, l)}`, link: stadLink,
         sub: lines.join('\n'), rows, table: weekTable(c, z, l),
         note: T(l, `Tarieven en tijden uit het Nationaal Parkeer Register (RDW, de Rijksdienst voor het Wegverkeer), stand van ${read(l)}. Zonder transactiekosten van de parkeerapp. De automaat of app ter plaatse beslist.`, `Rates and hours from the National Parking Register (RDW, the Dutch vehicle authority), as of ${read(l)}. Parking app fees not included. The meter or app on the spot decides.`),
       };

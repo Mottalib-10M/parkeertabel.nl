@@ -7,7 +7,7 @@ import { getTool, runTool, zoneWords as zw, placeName } from '../src/lib/tool-sp
 import { optsOf, type SelectIn } from '../src/lib/tool-types';
 
 const RAW = /max\.? ?\d+ (?:po|PO) \d+|\bT1\d[A-Z]?\b|\bT1\d[A-Z]_[A-Z]\d+|Tariefzone \d|Tariefcode \d|\bGebied [A-Z]\b|\bWijk [A-Z]\.|\bWijk \d+ |\b\d+c (?:max|[A-Z])|\bZONE_|\bZN_|Gebiedscode|\b[A-Z][a-z]+\d+\b/;
-const clean = (s: string) => s.replace(/registercode \S+/g, '');
+const clean = (s: string) => s.replace(/registercode \S+/gi, '');
 const bad = (xs: string[]) => xs.map(clean).filter((x) => RAW.test(x));
 
 describe('libellés de zone sans code brut', () => {

@@ -57,3 +57,25 @@ describe('géométrie des zones', () => {
   it('Utrecht a ses zones sur la carte', () => expect(geo('utrecht').length).toBeGreaterThan(60));
   it('Amsterdam T12A garde tous ses polygones (au moins 5)', () => expect(geo('amsterdam').find((z) => z.id === 'T12A')!.rings.length).toBeGreaterThanOrEqual(5));
 });
+
+import { getTool as getToolT } from '../src/lib/tool-specs';
+import { optsOf as optsOfT, resolve as resolveT, type SelectIn as SelT } from '../src/lib/tool-types';
+describe('avis du testeur du 2026-12-20 (kosten)', () => {
+  const run = (v: Record<string, string>) => runTool('kosten', 'nl', undefined, { dag: '2', aankomst: '600', duur: '2', ...v });
+  const row = (o: ReturnType<typeof run>, k: string) => o.rows.find((r) => r[0] === k)?.[1];
+  const sp = getToolT('kosten', 'nl'); const zone = sp.inputs.find((i) => i.id === 'zone') as SelT; const duur = sp.inputs.find((i) => i.id === 'duur') as SelT;
+  it('Amsterdam T11 : 2 heures = 2 × le tarif horaire du registre, départ 12:00, code affiché', () => { const a = K.city('amsterdam'), z = K.zone(a, 'T11'); const o = run({ stad: 'amsterdam', zone: 'T11' }); expect(o.value).toBe(formatMoney(2 * z.h, 2, 'nl')); expect(row(o, 'Vertrek')).toBe('12:00'); expect(row(o, 'Zone in het register')).toBe('registercode T11'); });
+  it('la durée est une liste de 15 min à 24 heures : « 120 » ne peut plus devenir 24 heures', () => { const o = optsOfT(duur, {}); expect(o[0].label).toBe('15 min'); expect(o.map((x) => x.value)).toEqual(expect.arrayContaining(['0.5', '1', '2', '24'])); expect(o.some((x) => x.value === '120')).toBe(false); expect(o.find((x) => x.value === '1.5')!.label).toBe('1,5 uur'); expect(resolveT(sp.inputs, { stad: 'amsterdam', zone: 'T11', dag: '2', aankomst: '600', duur: '120' }).duur).toBe('0.25'); });
+  it('zones de même prix : le code du registre vient en tête du libellé', () => { const o = optsOfT(zone, { stad: 'amsterdam' }); const t11 = o.find((x) => x.value === 'T11')!.label, t11a = o.find((x) => x.value === 'T11A')!.label; expect(t11).toMatch(/^Registercode T11 · €/); expect(t11a).toMatch(/^Registercode T11A · €/); expect(new Set(o.map((x) => x.label)).size).toBe(o.length); });
+  it('toutes les villes : aucun libellé en double dans la liste des zones', () => { for (const c of K.CITIES) { const o = optsOfT(zone, { stad: c.s }).map((x) => x.label); expect(new Set(o).size, c.s).toBe(o.length); } });
+  it('zone limitée à 30 minutes, 2 heures demandées : prix des 30 minutes, pas 4 fois ; autre zone proposée', () => {
+    const c = K.city('alkmaar'), z = c.z.find((x) => x.w.length && x.w.every((w) => w[4] === 30))!; expect(z, 'zone de 30 min à Alkmaar').toBeTruthy();
+    const o = run({ stad: 'alkmaar', zone: z.i }), half = run({ stad: 'alkmaar', zone: z.i, duur: '0.5' });
+    expect(o.value).toBe(half.value); expect(o.label).toMatch(/voor de toegestane 30 min/); expect(o.sub).toMatch(/u vroeg 2 u, maar hier mag u maximaal 30 min/); expect(o.sub).toMatch(/Kies hierboven een andere zone in Alkmaar/); expect(row(o, 'Vertrek')).toBe('uiterlijk 10:30');
+    expect(half.label).toBe('Parkeerkosten in Alkmaar'); expect(optsOfT(zone, { stad: 'alkmaar' }).find((x) => x.value === z.i)!.label).toMatch(/^Max\. 30 min · /);
+  });
+  it('23:30 + 1 heure : départ le lendemain 00:30, nommé ; 24 heures : même heure le lendemain ; dimanche → lundi', () => { expect(row(run({ stad: 'amsterdam', zone: 'T11', aankomst: '1410', duur: '1' }), 'Vertrek')).toBe('woensdag 00:30'); expect(row(run({ stad: 'amsterdam', zone: 'T11', duur: '24' }), 'Vertrek')).toBe('woensdag 10:00'); expect(row(run({ stad: 'amsterdam', zone: 'T11', dag: '7', aankomst: '1410', duur: '1' }), 'Vertrek')).toBe('maandag 00:30'); });
+  it('23:30 sur deux jours : payé jusqu’à minuit seulement (30 min sur 2 h)', () => { const a = K.city('amsterdam'), z = defaultZone(a); const r = K.stay(a, z, 2, 1410, 120); expect(r.paid).toBe(30); expect(r.total).toBeCloseTo(z.h / 2, 2); });
+  it('changement de ville : l’ancienne zone est invalidée, le jour, l’heure et la durée sont gardés', () => { const v = resolveT(sp.inputs, { stad: 'alkmaar', zone: 'T11', dag: '5', aankomst: '900', duur: '3' }); expect(v.zone).toBe(''); expect([v.dag, v.aankomst, v.duur]).toEqual(['5', '900', '3']); expect(run({ stad: 'alkmaar', zone: '' }).label).toMatch(/Alkmaar, duurste zone/); });
+  it('accueil : lien vers la page de la ville choisie, dans la langue de la page', () => { expect(runTool('kosten', 'en', { 'p_rotterdam': '/en/parking-rotterdam/' }, { stad: 'rotterdam' }).link).toEqual({ href: '/en/parking-rotterdam/', text: 'All zones and rates in Rotterdam' }); expect(run({ stad: 'rotterdam' }).link).toBeUndefined(); });
+});

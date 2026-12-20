@@ -43,7 +43,7 @@ const cityLinks = Object.fromEntries(cities.filter((c) => hasPage(c.slug)).map((
     </header>
     <div data-chrome class="mb-3"><AdresZoeker client:load lang={lang} target={path} cityLinks={cityLinks} /></div>
   </Fragment>
-  <div id="rekenhulp" data-outil data-sous-bandeau data-chrome class="scroll-mt-20"><Tool kind="kosten" lang={lang} idPrefix="home" /></div>
+  <div id="rekenhulp" data-outil data-sous-bandeau data-chrome class="scroll-mt-20"><Tool kind="kosten" lang={lang} idPrefix="home" arg={Object.fromEntries(Object.entries(cityLinks).map(([k, h]) => [`p_${k}`, h]))} /></div>
   <p class="mt-2 text-sm text-navy-600" data-chrome>{ui.privacyLine}</p>
   <Clamp text={x.resume} lang={lang} id="clamp-home" class="my-8" />
   <section class="mt-8">

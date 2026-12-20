@@ -45,6 +45,9 @@ export default function SpecTool({ kind, lang, arg, methodHref, idPrefix = 't' }
   const rv = useMemo(() => resolve(spec.inputs, v), [v, spec]);
   useEffect(() => updateURL(rv as Record<string, string | number>), [rv]);
   const out = useMemo(() => spec.run(rv), [rv, spec]);
+  // Un seul événement de réussite par session et par outil : après une action du visiteur ET une zone choisie (un montant
+  // pour sa zone, pas la fourchette de la ville). Aucune saisie transmise : ni ville, ni zone, ni adresse, ni montant.
+  useEffect(() => { if (!escrito.current || rv.zone === '') return; try { const k = `done-${kind}`; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'calculation_done', { tool: kind }); } catch { /* stockage bloqué : pas de mesure */ } }, [rv, kind]);
   const set = (id: string) => (x: number | string) => { escrito.current = true; setV((o) => ({ ...o, [id]: x })); };
   const alEjemplo = () => { escrito.current = false; setRepris(false); setV(defaults); };
   const field = (i: Input) => {
