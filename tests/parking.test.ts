@@ -65,7 +65,20 @@ describe('avis du testeur du 2026-12-20 (kosten)', () => {
   const row = (o: ReturnType<typeof run>, k: string) => o.rows.find((r) => r[0] === k)?.[1];
   const sp = getToolT('kosten', 'nl'); const zone = sp.inputs.find((i) => i.id === 'zone') as SelT; const duur = sp.inputs.find((i) => i.id === 'duur') as SelT;
   it('Amsterdam T11 : 2 heures = 2 × le tarif horaire du registre, départ 12:00, code affiché', () => { const a = K.city('amsterdam'), z = K.zone(a, 'T11'); const o = run({ stad: 'amsterdam', zone: 'T11' }); expect(o.value).toBe(formatMoney(2 * z.h, 2, 'nl')); expect(row(o, 'Vertrek')).toBe('12:00'); expect(row(o, 'Zone in het register')).toBe('registercode T11'); });
-  it('la durée est une liste de 15 min à 24 heures : « 120 » ne peut plus devenir 24 heures', () => { const o = optsOfT(duur, {}); expect(o[0].label).toBe('15 min'); expect(o.map((x) => x.value)).toEqual(expect.arrayContaining(['0.5', '1', '2', '24'])); expect(o.some((x) => x.value === '120')).toBe(false); expect(o.find((x) => x.value === '1.5')!.label).toBe('1,5 uur'); expect(resolveT(sp.inputs, { stad: 'amsterdam', zone: 'T11', dag: '2', aankomst: '600', duur: '120' }).duur).toBe('0.25'); });
+  it('la durée est une liste de 15 min à 7 jours : « 120 » est 5 dagen, une valeur hors liste ne devient jamais 24 heures', () => { const o = optsOfT(duur, {}); expect(o[0].label).toBe('15 min'); expect(o.map((x) => x.value)).toEqual(expect.arrayContaining(['0.5', '1', '2', '24', '48', '168'])); expect(o.find((x) => x.value === '120')!.label).toBe('5 dagen (120 uur)'); expect(o.some((x) => x.value === '192')).toBe(false); expect(o.find((x) => x.value === '1.5')!.label).toBe('1,5 uur'); expect(resolveT(sp.inputs, { stad: 'amsterdam', zone: 'T11', dag: '2', aankomst: '600', duur: '121' }).duur).toBe('0.25'); });
+  it('plusieurs jours (décision 2026-12-21) : somme des jours, départ nommé, 7 jours = « volgende »', () => {
+    const a = K.city('amsterdam'), z = a.z.find((x) => x.i === 'T11')!;
+    const five = K.stay(a, z, 2, 600, 5 * 1440).total, perDay = [2, 3, 4, 5, 6].reduce((t, d) => t + K.stay(a, z, d, 600, 1440).total, 0);
+    expect(five).toBeGreaterThan(K.stay(a, z, 2, 600, 1440).total);
+    expect(five).toBeCloseTo(perDay, 1);
+    const o = run({ stad: 'amsterdam', zone: 'T11', duur: '120' });
+    expect(row(o, 'Vertrek')).toBe('zondag 10:00'); expect(o.sub).toMatch(/Meer dagen: elke dag telt/);
+    expect(row(run({ stad: 'amsterdam', zone: 'T11', duur: '168' }), 'Vertrek')).toBe('volgende dinsdag 10:00');
+  });
+  it('zone sans heures payantes dans le registre (Eindhoven B42) : « Onbekend », pas gratuit', () => {
+    const o = run({ stad: 'eindhoven', zone: 'B42' }); expect(o.value).toBe('Onbekend'); expect(o.sub).toMatch(/niet dat parkeren gratis is/);
+    expect(runTool('gratis', 'nl', undefined, { stad: 'eindhoven', zone: 'B42' }).value).toBe('Onbekend');
+  });
   it('zones de même prix : le code du registre vient en tête du libellé', () => { const o = optsOfT(zone, { stad: 'amsterdam' }); const t11 = o.find((x) => x.value === 'T11')!.label, t11a = o.find((x) => x.value === 'T11A')!.label; expect(t11).toMatch(/^Registercode T11 · €/); expect(t11a).toMatch(/^Registercode T11A · €/); expect(new Set(o.map((x) => x.label)).size).toBe(o.length); });
   it('toutes les villes : aucun libellé en double dans la liste des zones', () => { for (const c of K.CITIES) { const o = optsOfT(zone, { stad: c.s }).map((x) => x.label); expect(new Set(o).size, c.s).toBe(o.length); } });
   it('zone limitée à 30 minutes, 2 heures demandées : prix des 30 minutes, pas 4 fois ; autre zone proposée', () => {
