@@ -1,4 +1,5 @@
 import { formatMoney } from '../src/lib/format';
+import P from '../src/data/params-2026.json';
 /** Moteur de stationnement : cas tirés du registre NPR (lu le 2026-11-12) et vérifiés à la main sur les CSV. */
 import { describe, it, expect } from 'vitest';
 import * as K from '../src/lib/engine/parking';
@@ -44,7 +45,18 @@ describe('outils', () => {
   // 2027 : chiffre pour les villes publiées, « nog niet gepubliceerd » pour les autres, jamais un montant inventé.
   it('jaar2027 utrecht : 12 x 56,75 = 681,00', () => expect(runTool('jaar2027', 'nl', { stad: 'utrecht' }).value).toBe(`${formatMoney(681, 2, 'nl')} per jaar`));
   it('jaar2027 rotterdam : 116,40 par an (verordening 2027 publiée le 2026-11-12)', () => expect(runTool('jaar2027', 'nl', { stad: 'rotterdam' }).value).toBe(`${formatMoney(116.4, 2, 'nl')} per jaar`));
-  it('jaar2027 zwolle : pas encore publié', () => { const o = runTool('jaar2027', 'nl', { stad: 'zwolle' }); expect(o.value).toBe('nog niet gepubliceerd'); expect(JSON.stringify(o)).not.toMatch(/undefined|NaN/); });
+  // Zwolle a publié le 2026-12-22 (CVDR774117) ; Leiden et 's-Hertogenbosch n'avaient rien au CVDR le 2026-12-23.
+  it('jaar2027 leiden : pas encore publié', () => { const o = runTool('jaar2027', 'nl', { stad: 'leiden' }); expect(o.value).toBe('nog niet gepubliceerd'); expect(JSON.stringify(o)).not.toMatch(/undefined|NaN/); });
+  it('jaar2027 zwolle 225,00, haarlem 241,20, nijmegen 48,00 (verordeningen 2027 lues le 2026-12-23)', () => {
+    expect(runTool('jaar2027', 'nl', { stad: 'zwolle' }).value).toBe(`${formatMoney(225, 2, 'nl')} per jaar`);
+    expect(runTool('jaar2027', 'nl', { stad: 'haarlem' }).value).toBe(`${formatMoney(241.2, 2, 'nl')} per jaar`);
+    expect(runTool('jaar2027', 'nl', { stad: 'nijmegen' }).value).toBe(`${formatMoney(48, 2, 'nl')} per jaar`);
+  });
+  it('jaar2027 : aucune ville ne sort NaN, Infinity ou undefined (Breda 0 € → 0 €, Amersfoort eenmalig → per jaar)', () => {
+    for (const l of ['nl', 'en'] as const) for (const stad of Object.keys(P.steden)) expect(JSON.stringify(runTool('jaar2027', l, { stad })), `${stad} ${l}`).not.toMatch(/undefined|NaN|Infinity|∞/);
+    const b = JSON.stringify(runTool('jaar2027', 'nl', { stad: 'breda' })); expect(b).toContain(formatMoney(63.45, 2, 'nl')); expect(b).not.toContain('%');
+    const a = JSON.stringify(runTool('jaar2027', 'nl', { stad: 'amersfoort' })); expect(a).toContain('eenmalig'); expect(a).toContain(formatMoney(60.8, 2, 'nl')); expect(a).not.toContain('Verschil per jaar');
+  });
   it('jaar2027 (en) groningen', () => expect(runTool('jaar2027', 'en', { stad: 'groningen' }).value).toBe(`${formatMoney(408.8, 2, 'en')} a year`));
   it('jaar2027 groningen : uurtarief binnenstad 5,00 → 6,00 (verordening 2027, lu le 2026-12-17)', () => { const nl = JSON.stringify(runTool('jaar2027', 'nl', { stad: 'groningen' })), en = JSON.stringify(runTool('jaar2027', 'en', { stad: 'groningen' })); expect(nl).toContain(`${formatMoney(5, 2, 'nl')} → ${formatMoney(6, 2, 'nl')}`); expect(en).toContain('zone Oranjewijk, Schildersbuurt and other areas around the centre'); expect(en).not.toContain('andere wijken'); });
   for (const s of CITY_PAGES) it(`kosten ${s} : la zone centrale est payante`, () => expect(runTool('kosten', 'nl', { stad: s }, { zone: defaultZone(K.city(s)).i }).value).not.toBe('€ 0,00'));

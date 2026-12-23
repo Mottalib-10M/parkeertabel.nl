@@ -392,7 +392,7 @@ function vergunningSpec(l: Lang, a?: Args): ToolSpec {
 
 /* ------------------------------------------------------------------ jaar2027 */
 type S27 = { nah: number; verg: { bedrag: number; per: string; nl: string; en: string }; uur?: Array<{ zone: string; zoneEn?: string; oud: number; nieuw: number }> };
-export const J27 = P.jaar2027 as unknown as { read: string; naheffingMax: { bedrag: number; van: number; ingang: string }; steden: Record<string, S27> };
+export const J27 = P.jaar2027 as unknown as { read: string; naheffingMax: { bedrag: number; van: number; ingang: string }; steden: Record<string, S27>; denHaag: { src: string; nah: number; nahOud: number; verg: number; vergOud: number } };
 const jaarbedrag = (x: { bedrag: number; per: string }) => (x.per === 'maand' ? x.bedrag * 12 : x.per === 'kwartaal' ? x.bedrag * 4 : x.bedrag);
 /** 2026 → 2027 : vergunning et naheffing d'une ville ; « nog niet gepubliceerd » tant que sa verordening 2027 n'est pas au CVDR. */
 function jaar2027Spec(l: Lang, a?: Args): ToolSpec {
@@ -415,9 +415,10 @@ function jaar2027Spec(l: Lang, a?: Args): ToolSpec {
       };
       const y27 = jaarbedrag(nieuw.verg), diff = y27 - y26;
       const rows: Array<[string, string]> = [
-        [T(l, 'Eerste vergunning in 2026', 'First permit in 2026'), `${eur(y26, l)} ${T(l, 'per jaar', 'a year')}`],
+        [T(l, 'Eerste vergunning in 2026', 'First permit in 2026'), once ? `${eur(oud.verg.bedrag, l)} ${T(l, 'eenmalig', 'one-off')}` : `${eur(y26, l)} ${T(l, 'per jaar', 'a year')}`],
         [T(l, 'Eerste vergunning in 2027', 'First permit in 2027'), `${eur(y27, l)} ${T(l, 'per jaar', 'a year')}`],
-        [T(l, 'Verschil per jaar', 'Difference per year'), `${diff >= 0 ? '+' : '−'}${eur(Math.abs(diff), l)} (${formatPercent(diff / y26, 1, l)})`],
+        // Pas d'écart annuel entre un montant unique et un montant annuel (Amersfoort) ; pas de pourcentage sur 0 € (Breda).
+        ...(once ? [] : [[T(l, 'Verschil per jaar', 'Difference per year'), `${diff >= 0 ? '+' : '−'}${eur(Math.abs(diff), l)}${y26 > 0 ? ` (${formatPercent(diff / y26, 1, l)})` : ''}`] as [string, string]]),
         [T(l, 'Kosten naheffingsaanslag', 'Penalty assessment costs'), `${eur(oud.nah, l)} → ${eur(nieuw.nah, l)}`],
       ];
       for (const u of nieuw.uur ?? []) rows.push([T(l, `Uurtarief op straat, zone ${u.zone}`, `Street rate per hour, zone ${u.zoneEn ?? u.zone}`), `${eur(u.oud, l)} → ${eur(u.nieuw, l)}`]);

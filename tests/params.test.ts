@@ -13,6 +13,14 @@ describe.skipIf(!XML)('montants lus dans les verordeningen', () => {
   // 2027 : verordeningen déjà publiées au CVDR le 2026-11-22 (data-raw/cvdr/2027).
   for (const [slug, s] of Object.entries(P.jaar2027.steden)) it(`${slug} 2027`, () => { const t = texte(s.file); for (const q of s.q) expect(t, `${slug} 2027: « ${q} »`).toContain(q); });
   // Uurtarieven 2026 naast 2027 (Groningen, 2026-12-17) : het oude bedrag staat in de verordening 2026.
+  // Den Haag (cité dans le texte de la page 2027, lu le 2026-12-23) : 2027 et 2026 dans leurs verordeningen.
+  it('den haag 2027 en 2026', () => {
+    const d = P.jaar2027.denHaag, t27 = texte(d.file), t26 = texte(d.file26);
+    for (const q of d.q) expect(t27, q).toContain(q);
+    for (const q of d.q26) expect(t26, q).toContain(q);
+    expect(d.q[0]).toContain('102,60'); expect(d.verg).toBe(102.6); expect(d.q26[0]).toContain('99,20'); expect(d.vergOud).toBe(99.2);
+    expect(d.nah).toBe(84.3); expect(d.nahOud).toBe(82);
+  });
   it('groningen uur 2026', () => { const t = texte('Groningen'); for (const q of P.jaar2027.steden.groningen.q26) expect(t, q).toContain(q); });
 });
 describe('maximum 2027 (Staatscourant 2026, 26024)', () => {

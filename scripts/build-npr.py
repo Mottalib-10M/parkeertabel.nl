@@ -30,12 +30,32 @@ CITIES = [
 USAGES = {'BETAALDP': 'straat', 'PARKRIDE': 'pr', 'GARAGEP': 'garage'}
 DAYS = {'MAANDAG': 1, 'DINSDAG': 2, 'WOENSDAG': 3, 'DONDERDAG': 4, 'VRIJDAG': 5, 'ZATERDAG': 6, 'ZONDAG': 7, 'FEESTDAG': 'F'}
 
+class Row(dict):
+    """Ligne lue sans tenir compte de la casse des colonnes : l'export « rows.csv » (supprimé par RDW, HTTP 410 depuis
+    le 2026-12-21) donnait « AreaManagerId », l'API SODA « /resource/<id>.csv » donne « areamanagerid »."""
+    def __getitem__(self, k): return dict.__getitem__(self, k.lower())
+    def get(self, k, d=None): return dict.get(self, k.lower(), d)
+
+PAGE = 50000   # l'API SODA rend 1 000 lignes par défaut : lecture par pages, dans l'ordre stable :id
+def download(name, p):
+    n = 0
+    with open(p + '.part', 'wb') as out:
+        while True:
+            url = f'https://opendata.rdw.nl/resource/{SETS[name]}.csv?$limit={PAGE}&$offset={n}&$order=:id'
+            print('télécharge', url)
+            with urllib.request.urlopen(url, timeout=300) as r: lines = r.read().splitlines(keepends=True)
+            if not lines: break
+            out.writelines(lines if n == 0 else lines[1:])   # l'en-tête une seule fois
+            got = sum(1 for _ in csv.reader(l.decode('utf-8') for l in lines)) - 1   # lignes CSV (un champ peut contenir un saut de ligne)
+            n += got
+            if got < PAGE: break
+    if n == 0: sys.exit(f'jeu {name} ({SETS[name]}) vide : lecture abandonnée, rien n\'est écrit')
+    os.replace(p + '.part', p)
+
 def load(name):
     p = os.path.join(RAW, f'{SETS[name]}.csv')
-    if not os.path.exists(p):
-        url = f'https://opendata.rdw.nl/api/views/{SETS[name]}/rows.csv?accessType=DOWNLOAD'
-        print('télécharge', url); urllib.request.urlretrieve(url, p)
-    with open(p, encoding='utf-8') as f: return list(csv.DictReader(f))
+    if not os.path.exists(p): download(name, p)
+    with open(p, encoding='utf-8', newline='') as f: return [Row((k.lower(), v) for k, v in r.items()) for r in csv.DictReader(f)]
 
 def clean(t):
     """Caractère illisible du CSV (« Chass\ufffdveld ») : é après Alleb/Chass (Allebéplein, Chasséveld), sinon e."""
@@ -60,9 +80,13 @@ fc = {(r['AreaManagerId'], r['FareCalculationCode']): r for r in load('tariefber
 special = collections.defaultdict(list)
 for r in load('speciale_dag'):
     if r['DateSpecialDay'] >= TODAY[:4] + '0101': special[r['AreaManagerId']].append({'d': r['DateSpecialDay'], 'n': r['NameSpecialDay'].strip()})
-# GEOMETRIE GEBIED date en jj/mm/aaaa (les autres tables en aaaammjj) et donne plusieurs lignes par zone :
+# GEOMETRIE GEBIED date en jj/mm/aaaa (ancien export) ou aaaa-mm-jjT… (API SODA) ; les autres tables en aaaammjj ; et donne plusieurs lignes par zone :
 # toutes les lignes en vigueur sont gardées (audit 2026-12-10 : 483 polygones gardés sur 1 039, Utrecht 0 sur 69).
-def ymd(d): return d[6:10] + d[3:5] + d[0:2] if re.match(r'\d\d/\d\d/\d{4}', d or '') else d
+def ymd(d):
+    d = d or ''
+    if re.match(r'\d\d/\d\d/\d{4}', d): return d[6:10] + d[3:5] + d[0:2]
+    if re.match(r'\d{4}-\d\d-\d\d', d): return d[0:4] + d[5:7] + d[8:10]   # API SODA : 2014-01-01T00:00:00.000
+    return d
 geom = collections.defaultdict(dict)
 for r in load('geometrie'):
     if cur(ymd(r['StartDateArea']), ymd(r['EndDateArea'])): geom[r['AreaManagerId']].setdefault(r['AreaId'], []).append(r.get('GeoDataAsText') or r.get('AreaGeometryAsText') or '')

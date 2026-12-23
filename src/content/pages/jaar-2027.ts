@@ -16,17 +16,19 @@ const rows = (h: { a: (id: string, t: string) => string }, l: Lg) => list.map((c
   cityLink(h, c.s, c.n), verg(c, l), c.n27 ? eur(y27(c), l) : (l === 'nl' ? 'nog niet gepubliceerd' : 'not published yet'),
   eur(c.x.nah, l), c.n27 ? eur(c.n27.nah, l) : `max. ${eur(M.bedrag, l)}`,
 ]);
+// Den Haag (hors tableau : sa verordening 2026 n'est pas dans STEDEN) : deux montants 2027 lus le 2026-12-23, tests/params.test.ts.
+const DH = J27.denHaag;
 const utU = ut.n27!.uur![0], utZ = ut.n27!.uur!.slice(1);
 const nieuw = pub.filter((c) => c.s !== 'utrecht' && c.s !== 'groningen');
 // Les villes publiées après le 2026-11-22 (Arnhem, Eindhoven, Rotterdam, Maastricht) : une phrase chacune, tirée des données.
 const autres = (l: Lg) => nieuw.map((c) => (l === 'nl'
-  ? `${c.n}: ${c.n27!.verg.nl}, tegen ${verg(c, 'nl')} per jaar in 2026; de kosten van een naheffingsaanslag ${c.n27!.nah === c.x.nah ? `blijven ${eur(c.n27!.nah, 'nl')}` : `gaan van ${eur(c.x.nah, 'nl')} naar ${eur(c.n27!.nah, 'nl')}`}.`
-  : `${c.n}: ${c.n27!.verg.en}, against ${verg(c, 'en')} a year in 2026; penalty assessment costs ${c.n27!.nah === c.x.nah ? `stay at ${eur(c.n27!.nah, 'en')}` : `go from ${eur(c.x.nah, 'en')} to ${eur(c.n27!.nah, 'en')}`}.`)).join(' ');
+  ? `${c.n}: ${c.n27!.verg.nl}, tegen ${verg(c, 'nl')}${c.x.verg.per === 'eenmalig' ? '' : ' per jaar'} in 2026; de kosten van een naheffingsaanslag ${c.n27!.nah === c.x.nah ? `blijven ${eur(c.n27!.nah, 'nl')}` : `gaan van ${eur(c.x.nah, 'nl')} naar ${eur(c.n27!.nah, 'nl')}`}.`
+  : `${c.n}: ${c.n27!.verg.en}, against ${verg(c, 'en')}${c.x.verg.per === 'eenmalig' ? '' : ' a year'} in 2026; penalty assessment costs ${c.n27!.nah === c.x.nah ? `stay at ${eur(c.n27!.nah, 'en')}` : `go from ${eur(c.x.nah, 'en')} to ${eur(c.n27!.nah, 'en')}`}.`)).join(' ');
 
 export default definePage({
   id: 'jaar-2027', group: 'thema', order: 19, tool: 'jaar2027', toolArg: { stad: 'utrecht' },
   related: ['home', 'vergunning', 'naheffing', 'utrecht', 'groningen'],
-  sources: ['stcrt_2026_26024', 'vo27_utrecht', 'vo27_groningen', 'vo27_arnhem', 'vo27_eindhoven', 'vo27_rotterdam', 'vo27_maastricht', 'vo_utrecht', 'vo_groningen'],
+  sources: ['stcrt_2026_26024', 'vo27_utrecht', 'vo27_groningen', 'vo27_arnhem', 'vo27_eindhoven', 'vo27_rotterdam', 'vo27_maastricht', 'vo27_amersfoort', 'vo27_breda', 'vo27_haarlem', 'vo27_nijmegen', 'vo27_zwolle', 'vo27_denhaag', 'vo_utrecht', 'vo_groningen'],
   nl: {
     slug: 'parkeren-2027',
     nav: 'Parkeren in 2027: wat verandert er', card: `Naheffing maximaal ${eur(M.bedrag, 'nl')}; de nieuwe tarieven van ${and(pub.map((c) => c.n), 'nl')}`,
@@ -50,6 +52,7 @@ ${h.table(['Stad', 'Vergunning 2026', 'Vergunning 2027', 'Naheffing 2026', 'Nahe
 <p>De ${h.src('vo27_utrecht', 'verordening parkeerbelastingen Utrecht 2027')} geldt vanaf 1 januari 2027. ${ut.n27!.verg.nl}, tegen ${eur(ut.x.verg.bedrag, 'nl')} per maand in 2026. Op straat kost een uur in zone ${utU.zone} ${eur(utU.nieuw, 'nl')} in plaats van ${eur(utU.oud, 'nl')}${utZ.map((u) => `, in zone ${u.zone} ${eur(u.nieuw, 'nl')} in plaats van ${eur(u.oud, 'nl')}`).join('')}. De kosten van een naheffingsaanslag gaan van ${eur(ut.x.nah, 'nl')} naar ${eur(ut.n27!.nah, 'nl')}: de gemeente blijft onder het maximum omdat haar berekende kosten lager zijn. Meer over de zones in ${h.a('utrecht', 'parkeren in Utrecht')}.</p>
 <p>De ${h.src('vo27_groningen', 'verordening parkeerbelastingen Groningen 2027')} gaat ook op 1 januari 2027 in. ${gr.n27!.verg.nl}; in 2026 was dat ${eur(gr.y, 'nl')}. De kosten van een naheffingsaanslag volgen het nieuwe maximum en worden ${eur(gr.n27!.nah, 'nl')}. De gemeente berekent zelf hogere kosten per aanslag, maar mag niet meer rekenen dan het wettelijke bedrag. Op straat gaat een uur in de binnenstad van ${eur(gr.n27!.uur![0].oud, 'nl')} naar ${eur(gr.n27!.uur![0].nieuw, 'nl')}, in de wijken rond het centrum van ${eur(gr.n27!.uur![1].oud, 'nl')} naar ${eur(gr.n27!.uur![1].nieuw, 'nl')} en in buitenwijken als Paddepoel van ${eur(gr.n27!.uur![2].oud, 'nl')} naar ${eur(gr.n27!.uur![2].nieuw, 'nl')}. Meer over de zones in ${h.a('groningen', 'parkeren in Groningen')}.</p>
 <p>Ook ${and(nieuw.map((c) => c.n), 'nl')} hebben hun verordening voor 2027 gepubliceerd. ${autres('nl')}</p>
+<p>Den Haag staat niet in de tabel, maar heeft de ${h.src(DH.src, 'Verordening parkeerregulering en parkeerbelasting Den Haag 2027')} ook gepubliceerd. De eerste bewonersvergunning kost daar in 2027 ${eur(DH.verg, 'nl')} per jaar, tegen ${eur(DH.vergOud, 'nl')} in 2026, en de kosten van een naheffingsaanslag gaan van ${eur(DH.nahOud, 'nl')} naar ${eur(DH.nah, 'nl')}.</p>
 <p>Voor ${and(open.map((c) => c.n), 'nl')} stond op ${day(J27.read, 'nl')} nog geen verordening 2027 in het register van lokale regelgeving. Wij tonen daar de bedragen van 2026 en vullen 2027 aan zodra de gemeente publiceert. Tot de nieuwe verordening ingaat, blijven de tarieven van 2026 gelden. De uurtarieven op straat in de rekenhulp van elke stadspagina komen uit het Nationaal Parkeer Register en lopen mee met wat de gemeente daar invoert.</p>`,
   },
   en: {
@@ -75,6 +78,7 @@ ${h.table(['City', 'Permit 2026', 'Permit 2027', 'Penalty 2026', 'Penalty 2027']
 <p>The ${h.src('vo27_utrecht', '2027 Utrecht parking tax by-law')} applies from 1 January 2027. ${ut.n27!.verg.en}, against ${eur(ut.x.verg.bedrag, 'en')} a month in 2026. On the street an hour in zone ${utU.zone} costs ${eur(utU.nieuw, 'en')} instead of ${eur(utU.oud, 'en')}${utZ.map((u) => `, in zone ${u.zone} ${eur(u.nieuw, 'en')} instead of ${eur(u.oud, 'en')}`).join('')}. The costs of a penalty assessment go from ${eur(ut.x.nah, 'en')} to ${eur(ut.n27!.nah, 'en')}: the city stays below the cap because its calculated costs are lower. Zones are explained on ${h.a('utrecht', 'parking in Utrecht')}.</p>
 <p>The ${h.src('vo27_groningen', '2027 Groningen parking tax by-law')} also takes effect on 1 January 2027. ${gr.n27!.verg.en}; in 2026 it was ${eur(gr.y, 'en')}. Penalty costs follow the new cap and become ${eur(gr.n27!.nah, 'en')}. The city calculates higher costs per assessment itself, but may not charge more than the legal amount. On the street an hour in the old town goes from ${eur(gr.n27!.uur![0].oud, 'en')} to ${eur(gr.n27!.uur![0].nieuw, 'en')}, in the areas around the centre from ${eur(gr.n27!.uur![1].oud, 'en')} to ${eur(gr.n27!.uur![1].nieuw, 'en')} and in outer areas such as Paddepoel from ${eur(gr.n27!.uur![2].oud, 'en')} to ${eur(gr.n27!.uur![2].nieuw, 'en')}. More on the zones in ${h.a('groningen', 'parking in Groningen')}.</p>
 <p>${and(nieuw.map((c) => c.n), 'en')} have also published their 2027 by-law. ${autres('en')}</p>
+<p>The Hague is not in the table, but its ${h.src(DH.src, '2027 parking by-law')} is published too. The first resident permit there costs ${eur(DH.verg, 'en')} a year in 2027, against ${eur(DH.vergOud, 'en')} in 2026, and penalty assessment costs go from ${eur(DH.nahOud, 'en')} to ${eur(DH.nah, 'en')}.</p>
 <p>For ${and(open.map((c) => c.n), 'en')} no 2027 by-law was in the register of local regulations on ${day(J27.read, 'en')}. We show their 2026 amounts and add 2027 as soon as the municipality publishes. Until the new by-law takes effect, the 2026 rates apply. The hourly street rates in the calculator on each city page come from the National Parking Register and follow what the municipality enters there.</p>`,
   },
 });

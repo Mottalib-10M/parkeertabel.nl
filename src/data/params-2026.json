@@ -219,7 +219,24 @@
   }
  },
  "jaar2027": {
-  "read": "2026-12-17",
+  "read": "2026-12-23",
+  "denHaag": {
+   "file": "2027/DenHaag",
+   "file26": "DenHaag",
+   "src": "vo27_denhaag",
+   "nah": 84.3,
+   "nahOud": 82.0,
+   "verg": 102.6,
+   "vergOud": 99.2,
+   "q": [
+    "voor de eerste bewonersvergunning of de eerste gehandicaptenvergunning, per jaar: € 102,60",
+    "onderdeel a, bedragen: € 84,30",
+    "verhoogd van € 82,00 naar € 84,30"
+   ],
+   "q26": [
+    "voor de eerste bewonersvergunning of de eerste gehandicaptenvergunning, per jaar: € 99,20"
+   ]
+  },
   "naheffingMax": {
    "bedrag": 84.3,
    "van": 82.0,
@@ -365,6 +382,89 @@
      "per": "maand",
      "nl": "Eerste vergunning Binnenstad: € 31,03 per maand; Overig Gebied € 5,19 per maand",
      "en": "First permit, city centre: €31.03 a month; rest of the city €5.19 a month"
+    }
+   },
+   "amersfoort": {
+    "file": "2027/Amersfoort",
+    "src": "vo27_amersfoort",
+    "nah": 60.8,
+    "q": [
+     "bedragen € 60,80 zegge: zestig euro en tachtig cent",
+     "Eerste bewonersvergunning vergunningzones A t/m D en X t/m Z € 30,- per jaar",
+     "Tweede en derde bewonersvergunning vergunningzones B, X, Y1 en Y2 € 300,- per jaar",
+     "Tweede en derde bewonersvergunning vergunningzones C, D en Z € 150,- per jaar"
+    ],
+    "verg": {
+     "bedrag": 30.0,
+     "per": "jaar",
+     "nl": "Eerste bewonersvergunning (zones A t/m D en X t/m Z): € 30,- per jaar; de tweede en derde € 150,- of € 300,- per jaar",
+     "en": "First resident permit (zones A to D and X to Z): €30 a year; the second and third €150 or €300 a year"
+    }
+   },
+   "breda": {
+    "file": "2027/Breda",
+    "src": "vo27_breda",
+    "nah": 63.45,
+    "q": [
+     "artikel 9, bedragen € 63,45",
+     "“Buiten Singels” per maand € 0,00",
+     "“Buiten Singels” per maand € 30,80",
+     "De datum van ingang van de heffing is 1 januari 2027"
+    ],
+    "verg": {
+     "bedrag": 0.0,
+     "per": "maand",
+     "nl": "Eerste en tweede bewonersvergunning Stadshart, Binnen en Buiten Singels: € 0,00; de derde en vierde € 30,80 per maand",
+     "en": "First and second resident permit in Stadshart and the inner and outer canals: €0.00; the third and fourth €30.80 a month"
+    }
+   },
+   "haarlem": {
+    "file": "2027/Haarlem",
+    "src": "vo27_haarlem",
+    "nah": 84.3,
+    "q": [
+     "onderdeel a, bedragen € 84,30",
+     "zone B of zone S per kalenderjaar € 241,20",
+     "zone C voor een eerste vergunning / eerste auto per kalenderjaar € 90,00",
+     "zone D voor een eerste vergunning / eerste auto per kalenderjaar € 50,04"
+    ],
+    "verg": {
+     "bedrag": 241.2,
+     "per": "jaar",
+     "nl": "Bewonersvergunning zone B of S: € 241,20 per jaar; zone C, eerste auto € 90,00; zone D, eerste auto € 50,04",
+     "en": "Resident permit, zone B or S: €241.20 a year; zone C, first car €90.00; zone D, first car €50.04"
+    }
+   },
+   "nijmegen": {
+    "file": "2027/Nijmegen",
+    "src": "vo27_nijmegen",
+    "nah": 84.3,
+    "q": [
+     "onderdeel b, bedragen € 84,30",
+     "€ 48,00 per jaar € 4,00 per maand",
+     "€ 12,00 per jaar € 1,00 per maand € 240,00 per jaar",
+     "niet eerder dan 11 januari 2027 in werking treedt"
+    ],
+    "verg": {
+     "bedrag": 48.0,
+     "per": "jaar",
+     "nl": "Eerste bewonersvergunning: € 48,00 of € 12,00 per jaar, afhankelijk van het gebied; de tweede € 240,00 (de verordening 2027 gaat niet eerder dan 11 januari 2027 in)",
+     "en": "First resident permit: €48.00 or €12.00 a year depending on the area; the second €240.00 (the 2027 by-law takes effect no earlier than 11 January 2027)"
+    }
+   },
+   "zwolle": {
+    "file": "2027/Zwolle",
+    "src": "vo27_zwolle",
+    "nah": 82.2,
+    "q": [
+     "onderdeel a, bedragen € 82,20",
+     "1e Bewonersvergunning zone I (parkeersector 1), per jaar: € 225,00 zone II (parkeersectoren 2 t/m 16), per jaar: € 70,00 zone III (parkeersector 17), per jaar: € 70,00 zone IV (parkeersectoren 18 t/m 21), per jaar: € 50,00"
+    ],
+    "verg": {
+     "bedrag": 225.0,
+     "per": "jaar",
+     "nl": "Eerste bewonersvergunning zone I: € 225,00 per jaar; zone II en III € 70,00; zone IV € 50,00",
+     "en": "First resident permit, zone I: €225.00 a year; zones II and III €70.00; zone IV €50.00"
     }
    }
   }
@@ -557,6 +657,48 @@
    "label": {
     "nl": "Gemeente Maastricht: Verordening parkeerregulering en parkeerbelastingen, tarieven vanaf 1 januari 2027",
     "en": "Municipality of Maastricht: Verordening parkeerregulering en parkeerbelastingen, tarieven vanaf 1 januari 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_amersfoort": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR774507/1",
+   "label": {
+    "nl": "Gemeente Amersfoort: Verordening parkeerbelastingen 2027",
+    "en": "Municipality of Amersfoort: Verordening parkeerbelastingen 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_breda": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR774918/1",
+   "label": {
+    "nl": "Gemeente Breda: Verordening op de heffing en invordering van parkeerbelastingen 2027",
+    "en": "Municipality of Breda: Verordening op de heffing en invordering van parkeerbelastingen 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_haarlem": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR775111/1",
+   "label": {
+    "nl": "Gemeente Haarlem: Verordening op de heffing en de invordering van parkeerbelastingen 2027",
+    "en": "Municipality of Haarlem: Verordening op de heffing en de invordering van parkeerbelastingen 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_nijmegen": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR774827/1",
+   "label": {
+    "nl": "Gemeente Nijmegen: Verordening op de heffing en de invordering van parkeerbelastingen gemeente Nijmegen 2027",
+    "en": "Municipality of Nijmegen: Verordening op de heffing en de invordering van parkeerbelastingen gemeente Nijmegen 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_zwolle": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR774117/1",
+   "label": {
+    "nl": "Gemeente Zwolle: Verordening op de heffing en de invordering van parkeerbelastingen 2027",
+    "en": "Municipality of Zwolle: Verordening op de heffing en de invordering van parkeerbelastingen 2027 (parking tax by-law)"
+   }
+  },
+  "vo27_denhaag": {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR770135/1",
+   "label": {
+    "nl": "Gemeente Den Haag: Verordening parkeerregulering en parkeerbelasting Den Haag 2027",
+    "en": "Municipality of The Hague: Verordening parkeerregulering en parkeerbelasting Den Haag 2027 (parking tax by-law)"
    }
   }
  }
