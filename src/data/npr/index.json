@@ -1,5 +1,5 @@
 {
- "read": "2026-12-14",
+ "read": "2026-12-23",
  "cities": [
   {
    "slug": "amsterdam",
@@ -137,7 +137,7 @@
    "slug": "breda",
    "name": "Breda",
    "mgr": "758",
-   "zones": 33,
+   "zones": 32,
    "pr": 0,
    "garages": 0,
    "geo": 32,
