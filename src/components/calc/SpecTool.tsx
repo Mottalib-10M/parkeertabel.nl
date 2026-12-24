@@ -28,7 +28,10 @@ export default function SpecTool({ kind, lang, arg, methodHref, idPrefix = 't' }
   // Données reprises d'une autre page (lib/datos-compartidos.ts) : on le dit, avec un retour à l'exemple.
   const [repris, setRepris] = useState(false);
   const escrito = useRef(false);
+  // Horloge du visiteur, lue après le montage : les outils datés (vergunning, naheffing) passent à 2027 le 1er janvier.
+  const [nu, setNu] = useState<number | undefined>(undefined);
   useEffect(() => {
+    setNu(Date.now());
     const next: V = { ...defaults };
     const poner = (id: string, x: string | null) => {
       const i = spec.inputs.find((y) => y.id === id); if (!i || x === null) return false;
@@ -52,7 +55,7 @@ export default function SpecTool({ kind, lang, arg, methodHref, idPrefix = 't' }
     document.addEventListener('click', keep); return () => document.removeEventListener('click', keep);
   }, [kind]);
   useEffect(() => updateURL(rv as Record<string, string | number>), [rv]);
-  const out = useMemo(() => spec.run(rv), [rv, spec]);
+  const out = useMemo(() => spec.run(rv, nu), [rv, spec, nu]);
   // Un seul événement de réussite par session et par outil : après une action du visiteur ET une zone choisie (un montant
   // pour sa zone, pas la fourchette de la ville). Aucune saisie transmise : ni ville, ni zone, ni adresse, ni montant.
   useEffect(() => { if (!escrito.current || rv.zone === '') return; try { const k = `done-${kind}`; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'calculation_done', { tool: kind }); } catch { /* stockage bloqué : pas de mesure */ } }, [rv, kind]);

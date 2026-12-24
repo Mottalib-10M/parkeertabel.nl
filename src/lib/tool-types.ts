@@ -26,7 +26,7 @@ export interface ToolOut {
 /** `exemple: false` : les valeurs par défaut ne sont pas un exemple (la date du jour du calendrier). */
 /** `comparte` : valeurs que ce simulateur transmet aux autres pages (lib/datos-compartidos.ts) en plus des champs communs
  *  (la calculadora de renta familiar transmet la renta calculée). */
-export interface ToolSpec { inputs: Input[]; run: (v: V) => ToolOut; exemple?: boolean; comparte?: (v: V) => Record<string, string | number> }
+export interface ToolSpec { inputs: Input[]; run: (v: V, nu?: number) => ToolOut; exemple?: boolean; comparte?: (v: V) => Record<string, string | number> }
 /** The options of a select for the current values, and the value actually in force (the first option
  *  when the stored one is not offered, e.g. a county of the previous state). */
 /** Aide d'un champ, qui peut dépendre des valeurs (les heures payantes de la zone choisie). */

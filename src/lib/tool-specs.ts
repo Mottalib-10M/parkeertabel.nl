@@ -25,6 +25,22 @@ const read = (l: Lang) => displayDate(K.READ, l);
 type Steden = Record<string, { nah: number; uur: boolean; verg: { bedrag: number; per: string; nl: string; en: string } }>;
 export const STEDEN = P.steden as unknown as Steden;
 export const NAH_MAX = P.naheffingMax.bedrag;
+/** Année des verordeningen appliquée par les outils vergunning et naheffing : 2027 à partir du 1er janvier 2027
+ *  (heure des Pays-Bas). Sans horloge (build, premier rendu) : la date de lecture du registre, la même au build et
+ *  dans le navigateur ; SpecTool passe l'horloge du visiteur après le montage. */
+export const in2027 = (nu?: number) => (nu ?? Date.parse(`${K.READ}T12:00:00Z`)) >= Date.parse(`${J27.naheffingMax.ingang}T00:00:00+01:00`);
+export const nahMaxOp = (nu?: number) => (in2027(nu) ? J27.naheffingMax.bedrag : NAH_MAX);
+/** Montants d'une ville à cette date. `open` : on est en 2027 mais sa verordening 2027 n'est pas au registre (derniers montants publiés gardés, et dits).
+ *  shortcut: « + 1 uur parkeergeld » (uur) repris de la verordening 2026 (inchangé à Rotterdam et Maastricht, relu le 2026-12-24) ; à saisir par ville si une verordening 2027 le change. */
+export function stadOp(slug: string, nu?: number) {
+  const oud = STEDEN[slug]; if (!oud) return undefined;
+  const j = in2027(nu), nieuw = j ? J27.steden[slug] : undefined;
+  return nieuw ? { nah: nieuw.nah, uur: oud.uur, verg: nieuw.verg, jaar: 2027, open: false } : { ...oud, jaar: 2026, open: j };
+}
+/** Phrase ajoutée en 2027 seulement : de quelle verordening vient le montant. */
+const jaarNote = (st: { jaar: number; open: boolean }, n: string, l: Lang) => (st.open
+  ? T(l, ` Dit is het laatst gepubliceerde bedrag: de verordening 2027 van ${n} stond op ${displayDate(J27.read, l)} nog niet in het register van lokale regelgeving.`, ` This is the latest published amount: ${n}'s 2027 by-law was not yet in the register of local regulations on ${displayDate(J27.read, l)}.`)
+  : st.jaar === 2027 ? T(l, ' Bedrag uit de verordening parkeerbelastingen 2027.', ' Amount from the 2027 parking tax by-law.') : '');
 
 /* ------------------------------------------------------------------ keuzelijsten */
 const cityOpts = (): Opt[] => [...K.CITIES].sort((a, b) => a.n.localeCompare(b.n, 'nl')).map((c) => ({ value: c.s, label: c.n }));
@@ -367,8 +383,8 @@ function vergunningSpec(l: Lang, a?: Args): ToolSpec {
   const yearOf = (x: { bedrag: number; per: string }) => (x.per === 'maand' ? x.bedrag * 12 : x.per === 'kwartaal' ? x.bedrag * 4 : x.bedrag);
   return {
     inputs: [{ kind: 'select', id: 'stad', label: T(l, 'Stad', 'City'), def: String(a?.stad ?? 'utrecht'), options: opts }, { id: 'jaren', label: T(l, 'Hoeveel jaar?', 'How many years?'), def: 1, max: 10 }],
-    run: (v) => {
-      const st = STEDEN[s(v, 'stad')] ?? STEDEN.utrecht, c = K.city(s(v, 'stad')), yrs = Math.max(1, Math.round(n(v, 'jaren')));
+    run: (v, nu) => {
+      const st = stadOp(s(v, 'stad'), nu) ?? stadOp('utrecht', nu)!, c = K.city(s(v, 'stad')), yrs = Math.max(1, Math.round(n(v, 'jaren')));
       const y = yearOf(st.verg);
       const once = st.verg.per === 'eenmalig';
       const total = once ? st.verg.bedrag : y * yrs;
@@ -384,7 +400,7 @@ function vergunningSpec(l: Lang, a?: Args): ToolSpec {
           [T(l, `Voor ${eur(total, l)} parkeert u in de duurste zone op straat`, `${eur(total, l)} buys street parking in the dearest zone for`), visitorDays > 0 ? T(l, `${formatNumber(visitorDays, 0, l)} werkdagen van 8 uur`, `${formatNumber(visitorDays, 0, l)} 8-hour workdays`) : T(l, 'n.v.t.', 'n/a')],
           [T(l, 'Naheffingsaanslag zonder vergunning (kosten)', 'Penalty assessment without a permit (costs)'), eur(st.nah, l) + (st.uur ? T(l, ' + 1 uur parkeergeld', ' + 1 hour of parking') : T(l, ' + het parkeergeld', ' + the parking fee'))],
         ],
-        note: `${T(l, 'Een vergunning krijgt u alleen als de gemeente er een uitgeeft op uw adres; in veel wijken is er een wachtlijst.', 'You only get a permit if the municipality issues one for your address; many districts have a waiting list.')} ${nietGelezenText(l)}`,
+        note: `${T(l, 'Een vergunning krijgt u alleen als de gemeente er een uitgeeft op uw adres; in veel wijken is er een wachtlijst.', 'You only get a permit if the municipality issues one for your address; many districts have a waiting list.')}${jaarNote(st, c.n, l)} ${nietGelezenText(l)}`,
       };
     },
   };
@@ -440,8 +456,8 @@ function naheffingSpec(l: Lang, a?: Args): ToolSpec {
   const c0 = K.city(String(a?.stad ?? 'rotterdam'));
   return {
     inputs: [STAD(l, c0.s), ZONE(l, ['straat'])],
-    run: (v) => {
-      const { c, z } = cityZone(v), st = STEDEN[c.s];
+    run: (v, nu) => {
+      const { c, z } = cityZone(v), st = stadOp(c.s, nu), NAH_MAX = nahMaxOp(nu), jaar = in2027(nu) ? 2027 : 2026;
       const known = !!st;
       const kosten = known ? st.nah : NAH_MAX;
       // Sans zone choisie, l'heure de parkeergeld ajoutée (Rotterdam…) n'est pas connue : on donne la fourchette de la ville.
@@ -468,9 +484,9 @@ function naheffingSpec(l: Lang, a?: Args): ToolSpec {
             ? (z ? T(l, `${eur(st.nah, l)} kosten plus ${eur(extra, l)} voor één uur parkeergeld = ${eur(kosten + extra, l)}. Het wettelijke maximum van ${eur(NAH_MAX, l)} geldt alleen voor de kosten.`, `${eur(st.nah, l)} in costs plus ${eur(extra, l)} for one hour of parking = ${eur(kosten + extra, l)}. The legal maximum of ${eur(NAH_MAX, l)} applies to the costs only.`)
               : T(l, `De gemeente rekent ${eur(st.nah, l)} kosten, plus één uur parkeergeld van de zone. Kies hierboven uw zone voor het totaal.`, `The municipality charges ${eur(st.nah, l)} in costs, plus one hour of parking in the zone. Choose your zone above for the total.`))
             : T(l, `De gemeente rekent ${eur(st.nah, l)} kosten. Daar komt het parkeergeld bij dat u niet betaalde.`, `The municipality charges ${eur(st.nah, l)} in costs. The parking fee you did not pay comes on top.`))
-          : T(l, `Voor ${c.n} hebben wij het bedrag nog niet gecontroleerd in de verordening. De kosten zijn wettelijk maximaal ${eur(NAH_MAX, l)} in 2026; daar komt het parkeergeld bij.`, `We have not checked ${c.n}'s by-law yet. The costs are capped by law at ${eur(NAH_MAX, l)} in 2026; the parking fee comes on top.`),
+          : T(l, `Voor ${c.n} hebben wij het bedrag nog niet gecontroleerd in de verordening. De kosten zijn wettelijk maximaal ${eur(NAH_MAX, l)} in ${jaar}; daar komt het parkeergeld bij.`, `We have not checked ${c.n}'s by-law yet. The costs are capped by law at ${eur(NAH_MAX, l)} in ${jaar}; the parking fee comes on top.`),
         rows,
-        note: T(l, 'Bezwaar maken kan binnen 6 weken na de datum op de aanslag, bij de gemeente.', 'You can object within 6 weeks of the date on the assessment, with the municipality.'),
+        note: T(l, 'Bezwaar maken kan binnen 6 weken na de datum op de aanslag, bij de gemeente.', 'You can object within 6 weeks of the date on the assessment, with the municipality.') + (st ? jaarNote(st, c.n, l) : ''),
       };
     },
   };
@@ -510,10 +526,10 @@ export function getTool(kind: string, l: Lang, arg?: Args): ToolSpec {
   return f(l, arg);
 }
 /** Lance un outil avec ses valeurs par défaut (ou données) : sert aux pages et aux tests. */
-export function runTool(kind: string, l: Lang, arg?: Args, values?: V): ToolOut {
+export function runTool(kind: string, l: Lang, arg?: Args, values?: V, nu?: number): ToolOut {
   const spec = getTool(kind, l, arg);
   const v = Object.fromEntries(spec.inputs.map((i) => [i.id, i.def])) as V;
-  return spec.run(resolve(spec.inputs, { ...v, ...(values ?? {}) }));
+  return spec.run(resolve(spec.inputs, { ...v, ...(values ?? {}) }), nu);
 }
 /** Résumé d'un champ replié (aucun ici). */
 export const resumenCampo = (_id: string, _v: V, _l: Lang): string | undefined => undefined;

@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import * as K from '../src/lib/engine/parking';
-import { runTool, STEDEN, NAH_MAX, defaultZone, DAGKAART_DEF } from '../src/lib/tool-specs';
+import { runTool, STEDEN, NAH_MAX, defaultZone, DAGKAART_DEF, in2027, nahMaxOp, J27 } from '../src/lib/tool-specs';
 import { COVER, N_CITIES, N_ZONES } from '../src/lib/couverture';
 import { pageById } from '../src/lib/pages';
 import { helpers } from '../src/lib/helpers';
@@ -76,7 +76,7 @@ describe('naheffing : maximum, total et villes moins chères', () => {
   });
   it('total = kosten + 1 uur parkeergeld, et le maximum est dit « voor de kosten »', () => {
     const z = defaultZone(K.city('rotterdam'));
-    const o = runTool('naheffing', 'nl', { stad: 'rotterdam' }, { zone: z.i });
+    const o = runTool('naheffing', 'nl', { stad: 'rotterdam' }, { zone: z.i }, NU26);
     expect(o.value).toBe(formatMoney(STEDEN.rotterdam.nah + z.h, 2, 'nl'));
     expect(o.sub).toContain(`= ${o.value}`);
     expect(o.sub).toMatch(/maximum .* geldt alleen voor de kosten/);
@@ -103,7 +103,7 @@ describe('rekenhulp kosten et vergunning : ce que dit chaque chiffre', () => {
     expect(o.rows!.some(([k]) => /Dagkaart of vast tarief|Goedkoper/.test(k))).toBe(false);
   });
   it('vergunning : le grand chiffre est le total sur les années demandées', () => {
-    const o = runTool('vergunning', 'nl', { stad: 'utrecht' }, { jaren: 2 });
+    const o = runTool('vergunning', 'nl', { stad: 'utrecht' }, { jaren: 2 }, NU26);
     expect(o.value).toBe(formatMoney(STEDEN.utrecht.verg.bedrag * 12 * 2, 2, 'nl'));
     expect(o.label).toContain('over 2 jaar');
     expect(o.note).toMatch(/Amsterdam/);
@@ -232,5 +232,42 @@ describe('4e tour : zones en mots, dagkaart « per uur » juste, même fourchett
     expect(o.value).toMatch(/^€/);
     expect(o.sub).toMatch(/voordeliger vanaf/);
     expect(o.hyp).toContain(zoneWords(K.city('delft'), dz(K.city('delft')), 'nl'));
+  });
+});
+
+// Horloge passée en paramètre : les tests ci-dessus sur les montants 2026 restent justes quand le registre sera relu en 2027.
+const NU26 = Date.parse('2026-12-31T22:59:59Z'), NU27 = Date.parse('2026-12-31T23:00:00Z');
+describe('vergunning et naheffing : passage à 2027 le 1er janvier, par la date', () => {
+  it('avant minuit (heure des Pays-Bas) : montants des verordeningen 2026, sans phrase ajoutée', () => {
+    expect(in2027(NU26)).toBe(false); expect(in2027(NU27)).toBe(true); expect(nahMaxOp(NU26)).toBe(82); expect(nahMaxOp(NU27)).toBe(84.3);
+    for (const s of Object.keys(STEDEN)) for (const l of ['nl', 'en'] as const) {
+      expect(JSON.stringify(runTool('naheffing', l, { stad: s }, undefined, NU26))).not.toMatch(/2027/);
+      expect(runTool('vergunning', l, { stad: s }, undefined, NU26).sub).toBe(STEDEN[s].verg[l]);
+    }
+    expect(runTool('naheffing', 'nl', { stad: 'utrecht' }, undefined, NU26).value).toBe(formatMoney(77.7, 2, 'nl'));
+  });
+  it('à partir du 1er janvier 2027 : montants des verordeningen 2027 lues au CVDR', () => {
+    const z = defaultZone(K.city('rotterdam'));
+    const rot = runTool('naheffing', 'nl', { stad: 'rotterdam' }, { zone: z.i }, NU27);
+    expect(rot.value).toBe(formatMoney(84.3 + z.h, 2, 'nl'));
+    expect(rot.note).toContain('verordening parkeerbelastingen 2027');
+    expect(rot.rows!.find(([k]) => /maximum voor de kosten/.test(k))![1]).toBe(formatMoney(84.3, 2, 'nl'));
+    expect(runTool('naheffing', 'nl', { stad: 'utrecht' }, undefined, NU27).value).toBe(formatMoney(78.41, 2, 'nl'));
+    expect(runTool('naheffing', 'nl', { stad: 'amersfoort' }, undefined, NU27).value).toBe(formatMoney(60.8, 2, 'nl'));
+    expect(runTool('vergunning', 'nl', { stad: 'utrecht' }, { jaren: 2 }, NU27).value).toBe(formatMoney(56.75 * 12 * 2, 2, 'nl'));
+    expect(runTool('vergunning', 'en', { stad: 'haarlem' }, undefined, NU27).value).toBe(formatMoney(241.2, 2, 'en'));
+  });
+  it('ville sans verordening 2027 au registre : dernier montant publié, et on le dit', () => {
+    for (const s of Object.keys(STEDEN).filter((x) => !J27.steden[x])) {
+      const o = runTool('naheffing', 'nl', { stad: s }, undefined, NU27);
+      expect(o.sub).toContain(formatMoney(STEDEN[s].nah, 2, 'nl'));
+      expect(o.note).toMatch(/laatst gepubliceerde bedrag: de verordening 2027 .* nog niet in het register/);
+      expect(runTool('vergunning', 'en', { stad: s }, undefined, NU27).note).toMatch(/latest published amount/);
+    }
+  });
+  it('aucun NaN ni undefined, toutes villes, deux langues, en 2027', () => {
+    for (const kind of ['naheffing', 'vergunning']) for (const s of Object.keys(STEDEN)) for (const l of ['nl', 'en'] as const)
+      expect(JSON.stringify(runTool(kind, l, { stad: s }, undefined, NU27))).not.toMatch(/undefined|NaN|Infinity/);
+    expect(JSON.stringify(runTool('naheffing', 'nl', { stad: 'delft' }, undefined, NU27))).toContain('in 2027');
   });
 });
